@@ -1,0 +1,45 @@
+{
+  "utilisateurs": [
+    { "id": "U001", "nom": "Alice Martin", "email": "alice.martin@corp.fr", "departement": "Finance", "pays_habituel": "FR", "heure_habituelle_debut": 8, "heure_habituelle_fin": 18, "statut": "actif" },
+    { "id": "U002", "nom": "Bob Dupont", "email": "bob.dupont@corp.fr", "departement": "IT", "pays_habituel": "FR", "heure_habituelle_debut": 7, "heure_habituelle_fin": 20, "statut": "actif" },
+    { "id": "U003", "nom": "Clara Lefevre", "email": "clara.lefevre@corp.fr", "departement": "RH", "pays_habituel": "FR", "heure_habituelle_debut": 9, "heure_habituelle_fin": 17, "statut": "actif" },
+    { "id": "U004", "nom": "David Morel", "email": "david.morel@corp.fr", "departement": "Commercial", "pays_habituel": "FR", "heure_habituelle_debut": 8, "heure_habituelle_fin": 19, "statut": "suspendu" },
+    { "id": "U005", "nom": "Eve Bernard", "email": "eve.bernard@corp.fr", "departement": "Direction", "pays_habituel": "FR", "heure_habituelle_debut": 7, "heure_habituelle_fin": 22, "statut": "actif" },
+    { "id": "U006", "nom": "Frank Chen", "email": "frank.chen@corp.fr", "departement": "IT", "pays_habituel": "CN", "heure_habituelle_debut": 6, "heure_habituelle_fin": 15, "statut": "actif" },
+    { "id": "U007", "nom": "Grace Kim", "email": "grace.kim@corp.fr", "departement": "Finance", "pays_habituel": "FR", "heure_habituelle_debut": 9, "heure_habituelle_fin": 18, "statut": "actif" }
+  ],
+  "connexions": [
+    { "id": "C001", "utilisateur_id": "U001", "timestamp": "2024-01-15T02:34:00", "pays": "RU", "ip": "185.220.101.45", "user_agent": "Mozilla/5.0", "nb_echecs": 7, "succes": true, "duree_session": 45 },
+    { "id": "C002", "utilisateur_id": "U002", "timestamp": "2024-01-15T09:12:00", "pays": "FR", "ip": "192.168.1.10", "user_agent": "Chrome/120", "nb_echecs": 0, "succes": true, "duree_session": 240 },
+    { "id": "C003", "utilisateur_id": "U003", "timestamp": "2024-01-15T03:15:00", "pays": "CN", "ip": "103.21.244.0", "user_agent": "Python-requests", "nb_echecs": 12, "succes": false, "duree_session": 0 },
+    { "id": "C004", "utilisateur_id": "U004", "timestamp": "2024-01-15T14:30:00", "pays": "FR", "ip": "192.168.1.55", "user_agent": "Firefox/121", "nb_echecs": 1, "succes": true, "duree_session": 120 },
+    { "id": "C005", "utilisateur_id": "U005", "timestamp": "2024-01-15T22:50:00", "pays": "US", "ip": "74.125.224.72", "user_agent": "Safari/17", "nb_echecs": 3, "succes": true, "duree_session": 30 },
+    { "id": "C006", "utilisateur_id": "U001", "timestamp": "2024-01-15T10:00:00", "pays": "FR", "ip": "192.168.1.10", "user_agent": "Chrome/120", "nb_echecs": 0, "succes": true, "duree_session": 300 },
+    { "id": "C007", "utilisateur_id": "U006", "timestamp": "2024-01-15T01:22:00", "pays": "CN", "ip": "1.180.0.5", "user_agent": "curl/7.88", "nb_echecs": 15, "succes": true, "duree_session": 10 },
+    { "id": "C008", "utilisateur_id": "U007", "timestamp": "2024-01-15T04:05:00", "pays": "IR", "ip": "5.144.130.10", "user_agent": "Mozilla/5.0", "nb_echecs": 5, "succes": false, "duree_session": 0 },
+    { "id": "C009", "utilisateur_id": "U002", "timestamp": "2024-01-15T16:45:00", "pays": "FR", "ip": "192.168.1.11", "user_agent": "Edge/120", "nb_echecs": 0, "succes": true, "duree_session": 180 },
+    { "id": "C010", "utilisateur_id": "U003", "timestamp": "2024-01-15T11:30:00", "pays": "FR", "ip": "192.168.1.22", "user_agent": "Chrome/120", "nb_echecs": 0, "succes": true, "duree_session": 200 },
+    { "id": "C011", "utilisateur_id": "U005", "timestamp": "2024-01-16T03:10:00", "pays": "KP", "ip": "175.45.176.0", "user_agent": "wget/1.21", "nb_echecs": 20, "succes": false, "duree_session": 0 },
+    { "id": "C012", "utilisateur_id": "U004", "timestamp": "2024-01-16T08:00:00", "pays": "FR", "ip": "192.168.1.55", "user_agent": "Firefox/121", "nb_echecs": 0, "succes": true, "duree_session": 400 }
+  ],
+  "regles": [
+    { "id": "R001", "nom": "Connexion hors plage horaire", "description": "Connexion entre 22h et 6h (heure locale)", "poids": 30, "active": true, "type": "horaire" },
+    { "id": "R002", "nom": "Pays à risque élevé", "description": "Connexion depuis RU, CN, KP, IR, BY", "poids": 35, "active": true, "type": "géolocalisation" },
+    { "id": "R003", "nom": "Brute force (> 5 échecs)", "description": "Plus de 5 tentatives d'authentification échouées", "poids": 25, "active": true, "type": "comportement" },
+    { "id": "R004", "nom": "Impossible travel", "description": "Deux connexions depuis pays différents en < 2h", "poids": 40, "active": true, "type": "géolocalisation" },
+    { "id": "R005", "nom": "User agent suspect", "description": "User agent non-navigateur (curl, wget, Python)", "poids": 15, "active": true, "type": "comportement" },
+    { "id": "R006", "nom": "Session très courte (< 5 min)", "description": "Accès et déconnexion quasi-immédiate", "poids": 10, "active": false, "type": "comportement" }
+  ],
+  "anomalies": [
+    { "id": "A001", "connexion_id": "C001", "utilisateur_id": "U001", "regles_declenchees": ["R001", "R002", "R003"], "score": 90, "statut": "ouverte", "analyste_id": "AN001", "date_detection": "2024-01-15T02:35:00", "commentaire": "Brute force depuis Russie en pleine nuit" },
+    { "id": "A002", "connexion_id": "C003", "utilisateur_id": "U003", "regles_declenchees": ["R001", "R002", "R003"], "score": 95, "statut": "en_cours", "analyste_id": "AN002", "date_detection": "2024-01-15T03:16:00", "commentaire": "Tentatives massives depuis Chine" },
+    { "id": "A003", "connexion_id": "C007", "utilisateur_id": "U006", "regles_declenchees": ["R001", "R005"], "score": 65, "statut": "fermée", "analyste_id": "AN001", "date_detection": "2024-01-15T01:23:00", "commentaire": "curl depuis Chine - vérifié, accès légitime dev" },
+    { "id": "A004", "connexion_id": "C008", "utilisateur_id": "U007", "regles_declenchees": ["R001", "R002", "R003"], "score": 88, "statut": "ouverte", "analyste_id": null, "date_detection": "2024-01-15T04:06:00", "commentaire": "" },
+    { "id": "A005", "connexion_id": "C011", "utilisateur_id": "U005", "regles_declenchees": ["R001", "R002", "R003"], "score": 100, "statut": "ouverte", "analyste_id": "AN002", "date_detection": "2024-01-16T03:11:00", "commentaire": "Corée du Nord - critique" }
+  ],
+  "analystes": [
+    { "id": "AN001", "nom": "Nadia Rousseau", "email": "n.rousseau@soc.corp.fr", "niveau": "senior", "specialite": "Threat Hunting", "anomalies_traitees": 142, "actif": true },
+    { "id": "AN002", "nom": "Karim Bouali", "email": "k.bouali@soc.corp.fr", "niveau": "confirmé", "specialite": "SIEM / UEBA", "anomalies_traitees": 89, "actif": true },
+    { "id": "AN003", "nom": "Lucie Vidal", "email": "l.vidal@soc.corp.fr", "niveau": "junior", "specialite": "Réponse à incident", "anomalies_traitees": 23, "actif": true }
+  ]
+}

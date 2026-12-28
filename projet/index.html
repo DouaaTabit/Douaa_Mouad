@@ -1,0 +1,743 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberDetect — Anomaly Detection Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="extras.css">
+</head>
+<body>
+
+<!-- SVG ICONS SPRITE -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+  </symbol>
+  <symbol id="ic-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+    <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+  </symbol>
+  <symbol id="ic-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22v-5"/><path d="M9 7V2"/><path d="M15 7V2"/>
+    <rect x="6" y="7" width="12" height="10" rx="2"/>
+  </symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </symbol>
+  <symbol id="ic-rule" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+  </symbol>
+  <symbol id="ic-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+    <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+  </symbol>
+  <symbol id="ic-analyst" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </symbol>
+  <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="23 4 23 10 17 10"/>
+    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+  </symbol>
+  <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </symbol>
+  <symbol id="ic-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+  </symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3 6 5 6 21 6"/>
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+    <path d="M10 11v6"/><path d="M14 11v6"/>
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+  </symbol>
+  <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+  </symbol>
+  <symbol id="ic-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+  </symbol>
+  <symbol id="ic-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="18" y1="20" x2="18" y2="10"/>
+    <line x1="12" y1="20" x2="12" y2="4"/>
+    <line x1="6" y1="20" x2="6" y2="14"/>
+  </symbol>
+  <symbol id="ic-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="2" y1="12" x2="22" y2="12"/>
+    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+  </symbol>
+  <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+  </symbol>
+  <symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+    <circle cx="9" cy="7" r="4"/>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </symbol>
+  <symbol id="ic-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+  </symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="16" x2="12" y2="12"/>
+    <line x1="12" y1="8" x2="12.01" y2="8"/>
+  </symbol>
+  <symbol id="ic-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="8" x2="12" y2="12"/>
+    <line x1="12" y1="16" x2="12.01" y2="16"/>
+  </symbol>
+  <symbol id="ic-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+  </symbol>
+  <symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <polyline points="12 6 12 12 16 14"/>
+  </symbol>
+  <symbol id="ic-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/>
+    <line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+  </symbol>
+</svg>
+
+<div class="app-layout">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <!-- Collapse toggle button -->
+    <button class="sidebar-toggle" id="sidebar-toggle" title="Réduire le menu" onclick="App.toggleSidebar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <svg><use href="#ic-shield"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">CyberDetect</div>
+        <div class="logo-sub">Anomaly Platform</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">Overview</div>
+      <div class="nav-item active" data-page="dashboard" data-label="Dashboard">
+        <svg><use href="#ic-grid"/></svg>
+        <span>Dashboard</span>
+      </div>
+
+      <div class="nav-section">Entities</div>
+      <div class="nav-item" data-page="connexions" data-label="Connexions">
+        <svg><use href="#ic-plug"/></svg>
+        <span>Connexions</span>
+        <span class="nav-badge" id="badge-connexions">0</span>
+      </div>
+      <div class="nav-item" data-page="utilisateurs" data-label="Utilisateurs">
+        <svg><use href="#ic-user"/></svg>
+        <span>Utilisateurs</span>
+      </div>
+      <div class="nav-item" data-page="regles" data-label="Règles">
+        <svg><use href="#ic-rule"/></svg>
+        <span>Règles</span>
+      </div>
+      <div class="nav-item" data-page="anomalies" data-label="Anomalies">
+        <svg><use href="#ic-alert"/></svg>
+        <span>Anomalies</span>
+        <span class="nav-badge" id="badge-anomalies">0</span>
+      </div>
+      <div class="nav-item" data-page="analystes" data-label="Analystes">
+        <svg><use href="#ic-analyst"/></svg>
+        <span>Analystes</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-indicator"></div>
+      <span>SOC opérationnel</span>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main-content">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-breadcrumb" id="topbar-title">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <span class="clock" id="live-clock">--:--:--</span>
+        <button class="btn btn-secondary btn-sm" onclick="App.refreshData()">
+          <svg><use href="#ic-refresh"/></svg>Actualiser
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- ======== DASHBOARD ======== -->
+      <div class="page-view active" id="page-dashboard">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1>Tableau de bord</h1>
+            <p>Supervision des connexions — Scoring IA en temps réel</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-primary" onclick="App.runScoring()">
+              <svg><use href="#ic-bolt"/></svg>Lancer le scoring IA
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="grid-2 mb-12">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg><use href="#ic-chart"/></svg>Connexions par heure
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="bar-chart" id="chart-heures"></div>
+              <div style="display:flex;gap:16px;margin-top:10px;font-size:10px;color:var(--text-disabled)">
+                <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--red-500)"></span>Hors plage (22h–6h)</span>
+                <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--blue-500)"></span>Horaire normal</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg><use href="#ic-globe"/></svg>Connexions par pays
+              </div>
+            </div>
+            <div class="card-body" id="chart-pays"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg><use href="#ic-alert"/></svg>Anomalies ouvertes
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="App.navigateTo('anomalies')">Voir tout</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Utilisateur</th><th>Score</th><th>Statut</th><th>Détecté</th></tr>
+                </thead>
+                <tbody id="dash-anomalies-table"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg><use href="#ic-users"/></svg>Top utilisateurs à risque
+              </div>
+            </div>
+            <div class="card-body" id="top-users-risk"></div>
+          </div>
+        </div>
+
+        <div class="card mb-12" style="margin-top:12px">
+          <div class="card-header">
+            <div class="card-title">
+              <svg><use href="#ic-activity"/></svg>Connexions suspectes — Score IA ≥ 50
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="App.navigateTo('connexions')">Voir tout</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Utilisateur</th><th>Horodatage</th><th>Pays</th><th>IP</th><th>Échecs</th><th>Score IA</th><th>Résultat</th></tr>
+              </thead>
+              <tbody id="dash-suspect-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== CONNEXIONS ======== -->
+      <div class="page-view" id="page-connexions">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1>Connexions</h1>
+            <p>Logs d'authentification — CRUD complet</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-primary" onclick="Connexions.openCreate()">
+              <svg><use href="#ic-plus"/></svg>Nouvelle connexion
+            </button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <input type="text" class="input input-search" id="filter-connexions" placeholder="Rechercher utilisateur, IP, pays…" oninput="Connexions.render()" />
+          <select class="input input-select" id="filter-connexions-pays" onchange="Connexions.render()">
+            <option value="">Tous les pays</option>
+          </select>
+          <select class="input input-select" id="filter-connexions-succes" onchange="Connexions.render()">
+            <option value="">Tous statuts</option>
+            <option value="true">Succès</option>
+            <option value="false">Échec</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Utilisateur</th><th>Horodatage</th><th>Pays</th><th>IP</th><th>Échecs</th><th>Score IA</th><th>Résultat</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="connexions-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== UTILISATEURS ======== -->
+      <div class="page-view" id="page-utilisateurs">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1>Utilisateurs</h1>
+            <p>Profils comportementaux et gestion des comptes</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-primary" onclick="Utilisateurs.openCreate()">
+              <svg><use href="#ic-plus"/></svg>Nouvel utilisateur
+            </button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <input type="text" class="input input-search" id="filter-utilisateurs" placeholder="Rechercher nom, email…" oninput="Utilisateurs.render()" />
+          <select class="input input-select" id="filter-utilisateurs-dept" onchange="Utilisateurs.render()">
+            <option value="">Tous les départements</option>
+          </select>
+          <select class="input input-select" id="filter-utilisateurs-statut" onchange="Utilisateurs.render()">
+            <option value="">Tous statuts</option>
+            <option value="actif">Actif</option>
+            <option value="suspendu">Suspendu</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Nom</th><th>Email</th><th>Département</th><th>Pays habituel</th><th>Plage horaire</th><th>Statut</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="utilisateurs-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== RÈGLES ======== -->
+      <div class="page-view" id="page-regles">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1>Règles de détection</h1>
+            <p>Modèles du moteur de scoring IA — pondérations configurables</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-primary" onclick="Regles.openCreate()">
+              <svg><use href="#ic-plus"/></svg>Nouvelle règle
+            </button>
+          </div>
+        </div>
+        <div class="card mb-12">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Nom</th><th>Type</th><th>Poids</th><th>Description</th><th>Active</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="regles-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== ANOMALIES ======== -->
+      <div class="page-view" id="page-anomalies">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1>Anomalies</h1>
+            <p>Alertes générées par l'IA — Workflow analyste SOC</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-secondary" onclick="Anomalies.openCreate()">
+              <svg><use href="#ic-plus"/></svg>Anomalie manuelle
+            </button>
+            <button class="btn btn-primary" onclick="App.runScoring()">
+              <svg><use href="#ic-bolt"/></svg>Recalculer scores
+            </button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <input type="text" class="input input-search" id="filter-anomalies" placeholder="Rechercher utilisateur, ID…" oninput="Anomalies.render()" />
+          <select class="input input-select" id="filter-anomalies-statut" onchange="Anomalies.render()">
+            <option value="">Tous statuts</option>
+            <option value="ouverte">Ouverte</option>
+            <option value="en_cours">En cours</option>
+            <option value="fermée">Fermée</option>
+          </select>
+          <select class="input input-select" id="filter-anomalies-score" onchange="Anomalies.render()">
+            <option value="">Tout risque</option>
+            <option value="critical">Critique ≥ 80</option>
+            <option value="high">Élevé 50–79</option>
+            <option value="medium">Moyen 20–49</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Utilisateur</th><th>Score IA</th><th>Règles</th><th>Statut</th><th>Analyste</th><th>Détecté</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="anomalies-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== ANALYSTES ======== -->
+      <div class="page-view" id="page-analystes">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1>Analystes SOC</h1>
+            <p>Équipe de réponse aux incidents</p>
+          </div>
+          <div class="page-header-right">
+            <button class="btn btn-primary" onclick="Analystes.openCreate()">
+              <svg><use href="#ic-plus"/></svg>Nouvel analyste
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Nom</th><th>Email</th><th>Niveau</th><th>Spécialité</th><th>Anomalies traitées</th><th>Actif</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="analystes-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-content -->
+</div><!-- /app-layout -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- Connexion -->
+<div class="modal-overlay" id="modal-connexion">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-connexion-title">Nouvelle connexion</h3>
+      <button class="modal-close" onclick="closeModal('modal-connexion')"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="connexion-edit-id" />
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Utilisateur</label>
+          <select class="form-control" id="connexion-utilisateur"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Horodatage</label>
+          <input type="datetime-local" class="form-control" id="connexion-timestamp" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Pays (code ISO)</label>
+          <input type="text" class="form-control" id="connexion-pays" placeholder="FR, RU, CN…" maxlength="2" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Adresse IP</label>
+          <input type="text" class="form-control" id="connexion-ip" placeholder="192.168.1.1" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tentatives échouées</label>
+          <input type="number" class="form-control" id="connexion-echecs" value="0" min="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Durée session (min)</label>
+          <input type="number" class="form-control" id="connexion-duree" value="0" min="0" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">User Agent</label>
+        <input type="text" class="form-control" id="connexion-ua" placeholder="Chrome/120, curl/7.88…" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Résultat</label>
+        <select class="form-control" id="connexion-succes">
+          <option value="true">Succès</option>
+          <option value="false">Échec</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-connexion')">Annuler</button>
+      <button class="btn btn-primary" onclick="Connexions.save()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Utilisateur -->
+<div class="modal-overlay" id="modal-utilisateur">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-utilisateur-title">Nouvel utilisateur</h3>
+      <button class="modal-close" onclick="closeModal('modal-utilisateur')"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="utilisateur-edit-id" />
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nom complet</label>
+          <input type="text" class="form-control" id="utilisateur-nom" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="utilisateur-email" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Département</label>
+          <input type="text" class="form-control" id="utilisateur-dept" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pays habituel</label>
+          <input type="text" class="form-control" id="utilisateur-pays" placeholder="FR" maxlength="2" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Heure début</label>
+          <input type="number" class="form-control" id="utilisateur-hdebut" value="8" min="0" max="23" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Heure fin</label>
+          <input type="number" class="form-control" id="utilisateur-hfin" value="18" min="0" max="23" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Statut</label>
+        <select class="form-control" id="utilisateur-statut">
+          <option value="actif">Actif</option>
+          <option value="suspendu">Suspendu</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-utilisateur')">Annuler</button>
+      <button class="btn btn-primary" onclick="Utilisateurs.save()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Règle -->
+<div class="modal-overlay" id="modal-regle">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-regle-title">Nouvelle règle</h3>
+      <button class="modal-close" onclick="closeModal('modal-regle')"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="regle-edit-id" />
+      <div class="form-group">
+        <label class="form-label">Nom de la règle</label>
+        <input type="text" class="form-control" id="regle-nom" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-control" id="regle-type">
+            <option value="horaire">Horaire</option>
+            <option value="géolocalisation">Géolocalisation</option>
+            <option value="comportement">Comportement</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Poids (0–100)</label>
+          <input type="number" class="form-control" id="regle-poids" value="20" min="0" max="100" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" id="regle-description"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Active</label>
+        <select class="form-control" id="regle-active">
+          <option value="true">Oui</option>
+          <option value="false">Non</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-regle')">Annuler</button>
+      <button class="btn btn-primary" onclick="Regles.save()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Anomalie -->
+<div class="modal-overlay" id="modal-anomalie">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-anomalie-title">Anomalie</h3>
+      <button class="modal-close" onclick="closeModal('modal-anomalie')"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="anomalie-edit-id" />
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Connexion</label>
+          <select class="form-control" id="anomalie-connexion"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Utilisateur</label>
+          <select class="form-control" id="anomalie-utilisateur"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Statut</label>
+          <select class="form-control" id="anomalie-statut">
+            <option value="ouverte">Ouverte</option>
+            <option value="en_cours">En cours</option>
+            <option value="fermée">Fermée</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Analyste assigné</label>
+          <select class="form-control" id="anomalie-analyste">
+            <option value="">— Aucun —</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Commentaire</label>
+        <textarea class="form-control" id="anomalie-commentaire"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-anomalie')">Annuler</button>
+      <button class="btn btn-primary" onclick="Anomalies.save()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Analyste -->
+<div class="modal-overlay" id="modal-analyste">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-analyste-title">Nouvel analyste</h3>
+      <button class="modal-close" onclick="closeModal('modal-analyste')"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="analyste-edit-id" />
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nom complet</label>
+          <input type="text" class="form-control" id="analyste-nom" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="analyste-email" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Niveau</label>
+          <select class="form-control" id="analyste-niveau">
+            <option value="junior">Junior</option>
+            <option value="confirmé">Confirmé</option>
+            <option value="senior">Senior</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Spécialité</label>
+          <input type="text" class="form-control" id="analyste-specialite" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Actif</label>
+        <select class="form-control" id="analyste-actif">
+          <option value="true">Oui</option>
+          <option value="false">Non</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-analyste')">Annuler</button>
+      <button class="btn btn-primary" onclick="Analystes.save()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Détail -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-detail-title">Détail</h3>
+      <button class="modal-close" onclick="closeModal('modal-detail')"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="modal-body" id="modal-detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-detail')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Supprimer -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Confirmer la suppression</h3>
+      <button class="modal-close" onclick="closeModal('modal-delete')"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-box">
+        <p>Vous êtes sur le point de supprimer<br><strong id="delete-target-name"></strong></p>
+        <p style="margin-top:8px;font-size:11px;color:var(--text-disabled)">Cette action est irréversible.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-delete')">Annuler</button>
+      <button class="btn btn-danger" id="btn-confirm-delete">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="app.js"></script>
+<script src="features.js"></script>
+</body>
+</html>
