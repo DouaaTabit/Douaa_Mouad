@@ -48,232 +48,39 @@
       color: var(--text-1);
       min-height: 100vh;
       display: flex;
-      overflow: hidden;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* =================== LEFT PANEL =================== */
-    .left-panel {
-      flex: 1;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 48px;
-      overflow: hidden;
-      min-height: 100vh;
-    }
-
-    /* Animated network canvas fills the left panel */
-    #bg-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Dark gradient overlay so text is readable */
-    .left-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        135deg,
-        rgba(7,17,31,0.55) 0%,
-        rgba(7,17,31,0.30) 50%,
-        rgba(7,17,31,0.75) 100%
-      );
-    }
-
-    .left-content {
-      position: relative;
-      z-index: 2;
-    }
-
-    /* Floating stats chips — top of left panel */
-    .left-stats {
-      position: absolute;
-      top: 36px;
-      left: 48px;
-      z-index: 2;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .stat-chip {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(13,31,53,0.80);
-      border: 1px solid rgba(0,191,179,0.25);
-      backdrop-filter: blur(8px);
-      border-radius: 20px;
-      padding: 5px 12px 5px 8px;
-      font-size: 11px;
-      color: var(--text-2);
-    }
-
-    .stat-chip-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      animation: chipPulse 2s ease-in-out infinite;
-    }
-
-    @keyframes chipPulse {
-      0%,100% { opacity: 1; }
-      50%      { opacity: 0.4; }
-    }
-
-    .stat-chip strong { color: var(--text-1); font-weight: 600; }
-
-    /* Brand logo — top-left inside left panel */
-    .left-logo {
-      position: absolute;
-      top: 36px;
-      left: 48px;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .logo-mark {
-      width: 42px; height: 42px;
-      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 24px var(--teal-glow);
-      flex-shrink: 0;
-    }
-    .logo-mark svg { width: 22px; height: 22px; color: #fff; }
-    .logo-name { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
-    .logo-tagline {
-      font-size: 10px;
-      color: var(--teal);
-      font-weight: 500;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-top: 1px;
-    }
-
-    /* Welcome text */
-    .left-heading {
-      font-size: 42px;
-      font-weight: 700;
-      line-height: 1.15;
-      color: #fff;
-      margin-bottom: 14px;
-      letter-spacing: -1px;
-    }
-
-    .left-heading span {
-      color: var(--teal);
-    }
-
-    .left-desc {
-      font-size: 13px;
-      color: var(--text-2);
-      line-height: 1.7;
-      max-width: 420px;
-      margin-bottom: 28px;
-    }
-
-    /* Feature pills */
-    .feature-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .feature-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--text-2);
-    }
-
-    .feature-icon {
-      width: 28px; height: 28px;
-      border-radius: 6px;
-      background: rgba(0,191,179,0.10);
-      border: 1px solid rgba(0,191,179,0.2);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-    .feature-icon svg { width: 14px; height: 14px; color: var(--teal); }
-
-    /* Scan line animation overlay */
+    /* =================== FOND PLEIN ÉCRAN =================== */
+    .background { position: fixed; inset: 0; overflow: hidden; }
+    #bg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .scan-line {
-      position: absolute;
-      left: 0; right: 0;
-      height: 2px;
+      position: absolute; left: 0; right: 0; height: 2px;
       background: linear-gradient(90deg, transparent, rgba(0,191,179,0.4), transparent);
-      animation: scan 6s linear infinite;
-      pointer-events: none;
-      z-index: 3;
+      animation: scan 6s linear infinite; pointer-events: none;
     }
-
     @keyframes scan {
-      0%   { top: -2px; opacity: 0; }
-      5%   { opacity: 1; }
-      95%  { opacity: 1; }
-      100% { top: 100%; opacity: 0; }
+      0% { top: -2px; opacity: 0; } 5% { opacity: 1; }
+      95% { opacity: 1; } 100% { top: 100%; opacity: 0; }
     }
 
-    /* =================== RIGHT PANEL =================== */
+    /* =================== CARTE DE CONNEXION =================== */
     .right-panel {
-      width: 440px;
-      min-width: 440px;
-      background: var(--navy-2);
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 48px 44px;
-      overflow-y: auto;
-      position: relative;
-      /* Subtle teal top line — Wazuh style */
-      border-top: 2px solid var(--teal);
+      position: relative; z-index: 1;
+      width: min(400px, calc(100% - 32px));
+      margin: auto;
+      padding: 40px 36px;
+      background: rgba(11,24,41,0.55);          /* 0.55 = opacité de la carte */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(0,191,179,0.22);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
     }
-
-    /* Right panel subtle grid pattern */
-    .right-panel::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(0,191,179,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,191,179,0.03) 1px, transparent 1px);
-      background-size: 32px 32px;
-      pointer-events: none;
-    }
-
-    .right-inner { position: relative; z-index: 1; }
-
-    /* Sign in heading */
-    .signin-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--teal);
-      margin-bottom: 6px;
-    }
-
-    .signin-title {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--text-1);
-      margin-bottom: 4px;
-      letter-spacing: -0.3px;
-    }
-
-    .signin-sub {
-      font-size: 12px;
-      color: var(--text-3);
-      margin-bottom: 28px;
+    .brand {
+      text-align: center; font-size: 30px; font-weight: 700;
+      color: #fff; letter-spacing: -0.5px; margin-bottom: 28px;
     }
 
     /* Alert */
@@ -325,7 +132,7 @@
     input[type="password"],
     input[type="text"] {
       width: 100%;
-      background: var(--navy-3);
+      background: rgba(13,31,53,0.45);
       border: 1px solid var(--border-2);
       color: var(--text-1);
       padding: 10px 12px 10px 36px;
@@ -340,7 +147,7 @@
       border-color: var(--border-act);
       box-shadow: 0 0 0 3px rgba(0,191,179,0.10);
     }
-    input::placeholder { color: var(--text-4); }
+    input::placeholder { color: var(--text-2); opacity: .6; }
 
     .password-toggle {
       position: absolute;
@@ -363,7 +170,7 @@
 
     select {
       width: 100%;
-      background: var(--navy-3);
+      background: rgba(13,31,53,0.45);
       border: 1px solid var(--border-2);
       color: var(--text-1);
       padding: 10px 12px;
@@ -517,11 +324,6 @@
     .lock-text { font-size: 14px; color: var(--text-2); }
     .lock-sub  { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
 
-    /* Responsive */
-    @media (max-width: 860px) {
-      .left-panel  { display: none; }
-      .right-panel { width: 100%; min-width: 0; border-left: none; border-top: 2px solid var(--teal); }
-    }
   </style>
 </head>
 <body>
@@ -538,85 +340,17 @@
   <div class="lock-sub" id="transition-user">Chargement du tableau de bord…</div>
 </div>
 
-<!-- ===== LEFT PANEL ===== -->
-<div class="left-panel">
+<!-- ===== FOND ANIMÉ ===== -->
+<div class="background" aria-hidden="true">
   <canvas id="bg-canvas"></canvas>
-  <div class="left-overlay"></div>
   <div class="scan-line"></div>
-
-  <!-- Logo top-left -->
-  <div class="left-logo">
-    <div class="logo-mark">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-      </svg>
-    </div>
-    <div>
-      <div class="logo-name">CyberDetect</div>
-      <div class="logo-tagline">XDR · SIEM · SOC</div>
-    </div>
-  </div>
-
-  <!-- Welcome text + features (bottom) -->
-  <div class="left-content">
-    <h1 class="left-heading">
-      Bienvenue<br>sur votre<br><span>SOC en temps réel</span>
-    </h1>
-    <p class="left-desc">
-      Plateforme de détection d'anomalies de connexion alimentée par l'IA.
-      Supervisez, analysez et répondez aux menaces en quelques secondes.
-    </p>
-
-    <div class="feature-list">
-      <div class="feature-item">
-        <div class="feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-          </svg>
-        </div>
-        Scoring IA en temps réel sur toutes les connexions
-      </div>
-      <div class="feature-item">
-        <div class="feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="2" y1="12" x2="22" y2="12"/>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-          </svg>
-        </div>
-        Détection géolocalisation & impossible travel
-      </div>
-      <div class="feature-item">
-        <div class="feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-        </div>
-        Workflow analyste SOC intégré
-      </div>
-      <div class="feature-item">
-        <div class="feature-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/>
-            <line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
-          </svg>
-        </div>
-        Supervision OS, pays & comportements suspects
-      </div>
-    </div>
-  </div>
 </div>
 
 <!-- ===== RIGHT PANEL ===== -->
 <div class="right-panel">
   <div class="right-inner">
 
-    <div class="signin-label">Accès sécurisé</div>
-    <div class="signin-title">Connexion</div>
-    <div class="signin-sub">Réservé aux analystes autorisés du SOC</div>
+    <h1 class="brand">CyberDetect</h1>
 
     <!-- Alert box -->
     <div class="alert" id="alert-box">
@@ -876,7 +610,7 @@ function togglePassword() {
 
 window.addEventListener('load', () => {
   document.getElementById('inp-ip').value = randomIP('192.168');
-  renderDemoAccounts();
+  if (document.getElementById('demo-list')) renderDemoAccounts();
 });
 
 document.getElementById('login-form').addEventListener('submit', function(e) {
