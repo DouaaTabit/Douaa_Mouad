@@ -8,7 +8,8 @@
 [dir=rtl] .sidebar{left:auto;right:0}
 [dir=rtl] .main-content{margin-left:0;margin-right:220px}
 [dir=rtl] th,[dir=rtl] td{text-align:right}
-@media(max-width:768px){[dir=rtl] .main-content{margin-right:48px}}
+@media(max-width:768px){[dir=rtl] .main-content{margin-right:56px}}
+.sidebar-collapsed[dir=rtl] .main-content,[dir=rtl] .sidebar-collapsed .main-content{margin-left:0;margin-right:56px}
 
 /* ───────── Inline chart cards (per-page charts) ───────── */
 .chart-inline-card {
@@ -19,4 +20,57 @@
   display: block;
   width: 100% !important;
   height: 100% !important;
+}
+
+/* Logo CyberDetect (le C) */
+.logo-mark { background: #0b1829; box-shadow: none; }
+.logo-mark svg { width: 22px; height: 22px; }
+
+/* ===================== RESPONSIVE (PC, tablette, téléphone) ===================== */
+
+/* La zone principale peut rétrécir : seuls les tableaux défilent sur le côté */
+.main-content { min-width: 0; }
+th, td { white-space: nowrap; }
+td[style*="max-width"] { white-space: normal; min-width: 180px; }
+.topbar-right button, .tools select { white-space: nowrap; }
+
+/* Petit PC et tablette */
+@media (max-width: 1100px) {
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Tablette en hauteur et téléphone : menu avec les icônes seulement */
+@media (max-width: 768px) {
+  .sidebar-toggle { display: none; }
+  .sidebar-logo { justify-content: center; padding-left: 0; padding-right: 0; }
+  .nav-badge { display: none; }
+  .page-content { padding: 14px; }
+  .topbar { padding: 0 12px; }
+}
+
+/* Téléphone */
+@media (max-width: 600px) {
+  .topbar { height: auto; min-height: 56px; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 8px 10px; }
+  .topbar-left, .clock { display: none; }
+  .topbar-right { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  /* En haut : garder les icônes pour gagner de la place */
+  .topbar-right > div:not(.tools) > span { display: none; }
+  .topbar-right > .btn { font-size: 0; }
+  .topbar-right > .btn svg { width: 14px; height: 14px; margin: 0; }
+
+  .page-header-right, .page-header-right .btn { width: 100%; justify-content: center; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+  .bar-chart { gap: 1px; }
+  .bar-col { min-width: 0; }
+  .bar-lbl { font-size: 7px; }
+
+  .filters-bar .input { width: 100%; min-width: 0; }
+
+  .modal-overlay { padding: 8px; }
+  .modal-body { padding: 14px; }
+  .form-row { grid-template-columns: minmax(0, 1fr); }
+
+  /* Texte assez grand : évite le zoom automatique sur iPhone */
+  .input, .form-control { font-size: 16px; }
 }

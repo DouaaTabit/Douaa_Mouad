@@ -15,22 +15,34 @@ const DB = {
   analystes:    []
 };
 
-class Store {
-  static KEYS = ['utilisateurs','connexions','regles','anomalies','analystes'];
-  static clean(v) { return typeof v === 'string' ? v.replace(/</g,'‹').replace(/"/g,'”') : v; }
-  static load(defaults) {
+/* Store : lire et enregistrer les données dans localStorage */
+const Store = {
+  KEYS: ['utilisateurs','connexions','regles','anomalies','analystes'],
+
+  // Remplacer les caractères dangereux (protection contre l'injection HTML)
+  clean(v) {
+    if (typeof v !== 'string') return v;
+    return v.replaceAll('<', '‹').replaceAll('"', '”');
+  },
+
+  // Charger : localStorage, sinon les données de démonstration
+  load(defaults) {
     this.KEYS.forEach(k => {
       const raw = localStorage.getItem('cyberdetect_' + k);
-      DB[k] = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(defaults[k]));
+      if (raw) DB[k] = JSON.parse(raw);
+      else DB[k] = structuredClone(defaults[k]);
     });
-  }
-  static save() {
+  },
+
+  save() {
     this.KEYS.forEach(k => {
-      DB[k].forEach(o => Object.keys(o).forEach(p => o[p] = this.clean(o[p])));
+      DB[k].forEach(objet => {
+        for (const p in objet) objet[p] = this.clean(objet[p]);
+      });
       localStorage.setItem('cyberdetect_' + k, JSON.stringify(DB[k]));
     });
   }
-}
+};
 
 /* =================== CONSTANTS =================== */
 const PAYS_RISQUE  = ['RU', 'CN', 'KP', 'IR', 'BY', 'SY', 'AF'];
@@ -80,22 +92,19 @@ const ScoreEngine = {
           }
           break;
         case 'R004': {
-          const autres = DB.connexions.filter(c =>
+          // Même utilisateur, autre pays, moins de 2 heures
+          const t0 = new Date(connexion.timestamp).getTime();
+          const proche = DB.connexions.find(c =>
             c.utilisateur_id === connexion.utilisateur_id &&
             c.id !== connexion.id &&
-            c.pays !== connexion.pays
+            c.pays !== connexion.pays &&
+            Math.abs(new Date(c.timestamp).getTime() - t0) < 2 * 3600 * 1000
           );
-          if (autres.length > 0) {
-            const t0 = new Date(connexion.timestamp).getTime();
-            const proche = autres.some(c =>
-              Math.abs(new Date(c.timestamp).getTime() - t0) < 2 * 3600 * 1000
-            );
-            if (proche) triggered = true;
-          }
+          if (proche) triggered = true;
           break;
         }
         case 'R005':
-          if (UA_SUSPECTS.some(s => ua.includes(s))) triggered = true;
+          if (UA_SUSPECTS.find(s => ua.includes(s))) triggered = true;
           break;
         case 'R006':
           if (Number(connexion.duree_session) < 5 && connexion.succes === true) triggered = true;
@@ -123,21 +132,22 @@ const ScoreEngine = {
 
     DB.connexions.forEach(connexion => {
       const utilisateur = DB.utilisateurs.find(u => u.id === connexion.utilisateur_id);
-      const { score, regles_declenchees } = ScoreEngine.computeScore(connexion, utilisateur);
+      const resultat = ScoreEngine.computeScore(connexion, utilisateur);
+      const score = resultat.score;
 
       if (score >= 20) {
         const existing = DB.anomalies.find(a => a.connexion_id === connexion.id);
         if (existing) {
           existing.score = score;
-          existing.regles_declenchees = regles_declenchees;
+          existing.regles_declenchees = resultat.regles_declenchees;
           mises_a_jour++;
         } else {
           DB.anomalies.push({
             id: generateId('A'),
             connexion_id: connexion.id,
             utilisateur_id: connexion.utilisateur_id,
-            regles_declenchees,
-            score,
+            regles_declenchees: resultat.regles_declenchees,
+            score: score,
             statut: 'ouverte',
             analyste_id: null,
             date_detection: new Date().toISOString(),
@@ -161,12 +171,29 @@ const ScoreEngine = {
 
 /* =================== HELPERS =================== */
 
+// Créer un nouvel identifiant : C013, U008, AN004...
 function generateId(prefix) {
-  const entity = { C: 'connexions', U: 'utilisateurs', R: 'regles', A: 'anomalies', AN: 'analystes' }[prefix] || '';
-  const existing = DB[entity] || [];
-  const nums = existing.map(e => parseInt(e.id.replace(prefix, ''), 10)).filter(n => !isNaN(n));
-  const next = nums.length ? Math.max(...nums) + 1 : 1;
-  return `${prefix}${String(next).padStart(3, '0')}`;
+  const tables = { C: 'connexions', U: 'utilisateurs', R: 'regles', A: 'anomalies', AN: 'analystes' };
+  let max = 0;
+  DB[tables[prefix]].forEach(e => {
+    const n = Number(e.id.replace(prefix, ''));
+    if (n > max) max = n;
+  });
+  let numero = String(max + 1);
+  while (numero.length < 3) numero = '0' + numero;
+  return prefix + numero;
+}
+
+// Lire la valeur d'un champ ('' si le champ n'existe pas)
+function getValue(id) {
+  const el = document.getElementById(id);
+  if (el) return el.value;
+  return '';
+}
+
+// Lire un champ numérique (nombre entier)
+function getNumber(id) {
+  return Math.trunc(Number(getValue(id)));
 }
 
 function formatDate(iso) {
@@ -216,6 +243,40 @@ function getNomUtilisateur(id) {
 function getNomAnalyste(id) {
   const a = DB.analystes.find(a => a.id === id);
   return a ? a.nom : '—';
+}
+
+/* Les icônes des boutons Voir / Modifier / Supprimer */
+const ACTIONS = {
+  openDetail: { titre: 'Voir', classe: 'btn-secondary',
+    icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' },
+  openEdit: { titre: 'Modifier', classe: 'btn-secondary',
+    icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' },
+  delete: { titre: 'Supprimer', classe: 'btn-danger',
+    icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' },
+};
+
+// Construire un bouton d'action d'une ligne du tableau
+function boutonAction(module, action, id) {
+  const a = ACTIONS[action];
+  return `<button class="btn ${a.classe} btn-sm btn-icon" onclick="${module}.${action}('${id}')" title="${a.titre}">${a.icone}</button>`;
+}
+
+// Afficher les lignes "libellé : valeur" dans la fenêtre Détail
+function lignesDetail(lignes) {
+  return lignes.map(ligne => `
+    <div class="detail-row">
+      <div class="detail-lbl">${ligne[0]}</div>
+      <div class="detail-val">${ligne[1]}</div>
+    </div>`).join('');
+}
+
+// Liste sans valeurs répétées, triée
+function sansDoublons(liste) {
+  const resultat = [];
+  liste.forEach(v => {
+    if (!resultat.includes(v)) resultat.push(v);
+  });
+  return resultat.sort();
 }
 
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
@@ -305,7 +366,7 @@ const App = {
     App.loadData();
     if (!document.querySelector('.app-layout')) return; // page de connexion
     const session = JSON.parse(localStorage.getItem('cyberdetect_last_login'));
-    if (!session?.succes) { location.href = 'login.html'; return; }
+    if (!session || !session.succes) { location.href = 'login.html'; return; }
     /* Restore sidebar collapsed state */
     if (localStorage.getItem('cd_sidebar') === '1') {
       document.body.classList.add('sidebar-collapsed');
@@ -331,12 +392,7 @@ const App = {
     const name = u ? u.nom : (s.userId === 'ADMIN' ? 'Admin SOC' : s.email);
 
     const el = document.createElement('div');
-    el.style.cssText = `
-      display:flex;align-items:center;gap:8px;
-      font-size:11px;color:var(--text-muted);
-      background:var(--bg-card);border:1px solid var(--border-subtle);
-      padding:4px 10px 4px 8px;border-radius:6px;
-    `;
+    el.setAttribute('style', 'display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border-subtle);padding:4px 10px 4px 8px;border-radius:6px;');
     el.innerHTML = `
       <div style="width:22px;height:22px;border-radius:50%;background:var(--blue-600);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0">
         ${name.charAt(0).toUpperCase()}
@@ -347,7 +403,7 @@ const App = {
         Déconnexion
       </button>
     `;
-    topbar.prepend(el);
+    topbar.insertBefore(el, topbar.firstChild);
   },
 
   startClock() {
@@ -359,7 +415,7 @@ const App = {
 
   initNav() {
     document.querySelectorAll('.nav-item[data-page]').forEach(item => {
-      item.addEventListener('click', () => App.navigateTo(item.dataset.page));
+      item.addEventListener('click', () => App.navigateTo(item.getAttribute('data-page')));
     });
   },
 
@@ -368,7 +424,8 @@ const App = {
     document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
     document.getElementById(`page-${page}`).classList.add('active');
     document.querySelectorAll('.nav-item[data-page]').forEach(item => {
-      item.classList.toggle('active', item.dataset.page === page);
+      if (item.getAttribute('data-page') === page) item.classList.add('active');
+      else item.classList.remove('active');
     });
     const titles = {
       dashboard:    'Dashboard',
@@ -388,7 +445,8 @@ const App = {
   },
 
   toggleSidebar() {
-    const collapsed = document.body.classList.toggle('sidebar-collapsed');
+    document.body.classList.toggle('sidebar-collapsed');
+    const collapsed = document.body.classList.contains('sidebar-collapsed');
     localStorage.setItem('cd_sidebar', collapsed ? '1' : '0');
     const btn = document.getElementById('sidebar-toggle');
     if (btn) btn.title = collapsed ? 'Déployer le menu' : 'Réduire le menu';
@@ -441,7 +499,7 @@ const App = {
     // Filtre pays connexions
     const selFPays = document.getElementById('filter-connexions-pays');
     if (selFPays) {
-      const pays = [...new Set(DB.connexions.map(c => c.pays))].sort();
+      const pays = sansDoublons(DB.connexions.map(c => c.pays));
       const cur  = selFPays.value;
       selFPays.innerHTML = `<option value="">Tous les pays</option>` +
         pays.map(p => `<option value="${p}" ${p === cur ? 'selected' : ''}>${PAYS_NOMS[p] || p}</option>`).join('');
@@ -449,7 +507,7 @@ const App = {
     // Filtre département utilisateurs
     const selFDept = document.getElementById('filter-utilisateurs-dept');
     if (selFDept) {
-      const depts = [...new Set(DB.utilisateurs.map(u => u.departement))].sort();
+      const depts = sansDoublons(DB.utilisateurs.map(u => u.departement));
       const cur   = selFDept.value;
       selFDept.innerHTML = `<option value="">Tous les départements</option>` +
         depts.map(d => `<option value="${d}" ${d === cur ? 'selected' : ''}>${d}</option>`).join('');
@@ -529,9 +587,11 @@ const Dashboard = {
     const container = document.getElementById('chart-heures');
     if (!container) return;
 
-    const counts = Array(24).fill(0);
+    // Compter les connexions pour chacune des 24 heures
+    const counts = [];
+    for (let h = 0; h < 24; h++) counts.push(0);
     DB.connexions.forEach(c => { counts[new Date(c.timestamp).getHours()]++; });
-    const max = Math.max(...counts, 1);
+    const max = counts.reduce((m, n) => n > m ? n : m, 1);
 
     container.innerHTML = counts.map((count, h) => {
       const pct    = Math.round((count / max) * 100);
@@ -551,10 +611,11 @@ const Dashboard = {
 
     const counts = {};
     DB.connexions.forEach(c => { counts[c.pays] = (counts[c.pays] || 0) + 1; });
-    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-    const max = sorted[0] ? sorted[0][1] : 1;
+    const sorted = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    const max = sorted.length ? counts[sorted[0]] : 1;
 
-    container.innerHTML = sorted.map(([pays, count]) => {
+    container.innerHTML = sorted.map(pays => {
+      const count     = counts[pays];
       const pct       = Math.round((count / max) * 100);
       const dangerous = PAYS_RISQUE.includes(pays.toUpperCase());
       const color     = dangerous ? 'var(--red-500)' : 'var(--blue-500)';
@@ -605,14 +666,15 @@ const Dashboard = {
       if (!userScores[c.utilisateur_id] || s > userScores[c.utilisateur_id]) userScores[c.utilisateur_id] = s;
     });
 
-    const sorted = Object.entries(userScores).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const sorted = Object.keys(userScores).sort((a, b) => userScores[b] - userScores[a]).slice(0, 6);
 
     if (!sorted.length) {
       container.innerHTML = `<div class="empty-state"><p>Aucun score calculé</p></div>`;
       return;
     }
 
-    container.innerHTML = sorted.map(([uid, score]) => {
+    container.innerHTML = sorted.map(uid => {
+      const score = userScores[uid];
       const u    = DB.utilisateurs.find(u => u.id === uid);
       const nom  = u ? u.nom : uid;
       const dept = u ? u.departement : '';
@@ -667,9 +729,9 @@ const Connexions = {
     const tbody = document.getElementById('connexions-table');
     if (!tbody) return;
 
-    const search       = (document.getElementById('filter-connexions')?.value || '').toLowerCase();
-    const filterPays   = document.getElementById('filter-connexions-pays')?.value || '';
-    const filterSucces = document.getElementById('filter-connexions-succes')?.value;
+    const search       = getValue('filter-connexions').toLowerCase();
+    const filterPays   = getValue('filter-connexions-pays');
+    const filterSucces = getValue('filter-connexions-succes');
 
     let data = DB.connexions.map(c => ({ ...c, _score: ScoreEngine.getScore(c) }));
     if (search)       data = data.filter(c =>
@@ -678,7 +740,7 @@ const Connexions = {
       c.id.toLowerCase().includes(search)
     );
     if (filterPays)   data = data.filter(c => c.pays === filterPays);
-    if (filterSucces !== '' && filterSucces !== undefined)
+    if (filterSucces !== '')
       data = data.filter(c => String(c.succes) === filterSucces);
     data.sort((a, b) => b._score - a._score);
 
@@ -699,15 +761,9 @@ const Connexions = {
         <td>${c.succes ? '<span class="badge b-green">Succès</span>' : '<span class="badge b-red">Échec</span>'}</td>
         <td>
           <div style="display:flex;gap:4px">
-            <button class="btn btn-secondary btn-sm btn-icon" onclick="Connexions.openDetail('${c.id}')" title="Voir">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-            <button class="btn btn-secondary btn-sm btn-icon" onclick="Connexions.openEdit('${c.id}')" title="Modifier">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            </button>
-            <button class="btn btn-danger btn-sm btn-icon" onclick="Connexions.delete('${c.id}')" title="Supprimer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            </button>
+            ${boutonAction('Connexions', 'openDetail', c.id)}
+            ${boutonAction('Connexions', 'openEdit', c.id)}
+            ${boutonAction('Connexions', 'delete', c.id)}
           </div>
         </td>
       </tr>`).join('');
@@ -716,7 +772,7 @@ const Connexions = {
   openCreate() {
     document.getElementById('modal-connexion-title').textContent = 'Nouvelle connexion';
     document.getElementById('connexion-edit-id').value = '';
-    document.getElementById('connexion-utilisateur').value = DB.utilisateurs[0]?.id || '';
+    document.getElementById('connexion-utilisateur').value = DB.utilisateurs.length ? DB.utilisateurs[0].id : '';
     document.getElementById('connexion-timestamp').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     document.getElementById('connexion-pays').value = 'FR';
     document.getElementById('connexion-ip').value = '';
@@ -753,16 +809,16 @@ const Connexions = {
     const data = {
       utilisateur_id: uid,
       timestamp:   document.getElementById('connexion-timestamp').value + ':00',
-      pays, ip,
+      pays: pays, ip: ip,
       user_agent:    document.getElementById('connexion-ua').value.trim(),
-      nb_echecs:     parseInt(document.getElementById('connexion-echecs').value) || 0,
-      duree_session: parseInt(document.getElementById('connexion-duree').value)  || 0,
+      nb_echecs:     getNumber('connexion-echecs') || 0,
+      duree_session: getNumber('connexion-duree') || 0,
       succes: document.getElementById('connexion-succes').value === 'true'
     };
 
     if (id) {
-      const idx = DB.connexions.findIndex(c => c.id === id);
-      if (idx !== -1) DB.connexions[idx] = { ...DB.connexions[idx], ...data };
+      const ancien = DB.connexions.find(c => c.id === id);
+      if (ancien) Object.assign(ancien, data);   // mettre à jour l'objet
       showToast(`Connexion ${id} mise à jour`, 'success');
     } else {
       const newId = generateId('C');
@@ -787,7 +843,7 @@ const Connexions = {
     if (!c) return;
     const score = ScoreEngine.getScore(c);
     const u     = DB.utilisateurs.find(u => u.id === c.utilisateur_id);
-    const { regles_declenchees } = ScoreEngine.computeScore(c, u);
+    const regles_declenchees = ScoreEngine.computeScore(c, u).regles_declenchees;
 
     document.getElementById('modal-detail-title').textContent = `Connexion — ${id}`;
     document.getElementById('modal-detail-body').innerHTML = `
@@ -798,7 +854,7 @@ const Connexions = {
           ${scoreBadge(score)}
         </div>
       </div>
-      ${[
+      ${lignesDetail([
         ['ID Connexion',           c.id],
         ['Utilisateur',            getNomUtilisateur(c.utilisateur_id)],
         ['Horodatage',             formatDate(c.timestamp)],
@@ -812,11 +868,7 @@ const Connexions = {
           ? regles_declenchees.map(rid => { const r = DB.regles.find(r => r.id === rid); return `<span class="badge b-orange" style="margin:2px">${r ? r.nom : rid}</span>`; }).join('')
           : '<span class="badge b-green">Aucune</span>'
         ]
-      ].map(([lbl, val]) => `
-        <div class="detail-row">
-          <div class="detail-lbl">${lbl}</div>
-          <div class="detail-val">${val}</div>
-        </div>`).join('')}
+      ])}
     `;
     openModal('modal-detail');
   }
@@ -828,11 +880,11 @@ const Utilisateurs = {
     const tbody = document.getElementById('utilisateurs-table');
     if (!tbody) return;
 
-    const search  = (document.getElementById('filter-utilisateurs')?.value || '').toLowerCase();
-    const dept    = document.getElementById('filter-utilisateurs-dept')?.value || '';
-    const statut  = document.getElementById('filter-utilisateurs-statut')?.value || '';
+    const search  = getValue('filter-utilisateurs').toLowerCase();
+    const dept    = getValue('filter-utilisateurs-dept');
+    const statut  = getValue('filter-utilisateurs-statut');
 
-    let data = [...DB.utilisateurs];
+    let data = DB.utilisateurs.slice();   // copie du tableau
     if (search) data = data.filter(u =>
       u.nom.toLowerCase().includes(search) || u.email.toLowerCase().includes(search) || u.id.toLowerCase().includes(search)
     );
@@ -855,12 +907,8 @@ const Utilisateurs = {
         <td>${statutBadge(u.statut)}</td>
         <td>
           <div style="display:flex;gap:4px">
-            <button class="btn btn-secondary btn-sm btn-icon" onclick="Utilisateurs.openEdit('${u.id}')" title="Modifier">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            </button>
-            <button class="btn btn-danger btn-sm btn-icon" onclick="Utilisateurs.delete('${u.id}')" title="Supprimer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            </button>
+            ${boutonAction('Utilisateurs', 'openEdit', u.id)}
+            ${boutonAction('Utilisateurs', 'delete', u.id)}
           </div>
         </td>
       </tr>`).join('');
@@ -898,17 +946,17 @@ const Utilisateurs = {
     if (!nom || !email) { showToast('Nom et email requis', 'error'); return; }
 
     const data = {
-      nom, email,
+      nom: nom, email: email,
       departement:          document.getElementById('utilisateur-dept').value.trim() || 'Non défini',
       pays_habituel:        (document.getElementById('utilisateur-pays').value || 'FR').toUpperCase(),
-      heure_habituelle_debut: parseInt(document.getElementById('utilisateur-hdebut').value) || 8,
-      heure_habituelle_fin:   parseInt(document.getElementById('utilisateur-hfin').value)   || 18,
+      heure_habituelle_debut: getNumber('utilisateur-hdebut') || 8,
+      heure_habituelle_fin:   getNumber('utilisateur-hfin') || 18,
       statut: document.getElementById('utilisateur-statut').value
     };
 
     if (id) {
-      const idx = DB.utilisateurs.findIndex(u => u.id === id);
-      if (idx !== -1) DB.utilisateurs[idx] = { ...DB.utilisateurs[idx], ...data };
+      const ancien = DB.utilisateurs.find(u => u.id === id);
+      if (ancien) Object.assign(ancien, data);   // mettre à jour l'objet
       showToast(`${nom} mis à jour`, 'success');
     } else {
       DB.utilisateurs.push({ id: generateId('U'), ...data });
@@ -920,7 +968,7 @@ const Utilisateurs = {
 
   delete(id) {
     const u = DB.utilisateurs.find(u => u.id === id);
-    confirmDelete(`l'utilisateur ${u?.nom || id}`, () => {
+    confirmDelete(`l'utilisateur ${u ? u.nom : id}`, () => {
       DB.utilisateurs = DB.utilisateurs.filter(u => u.id !== id);
       showToast('Utilisateur supprimé', 'warning');
       App.refreshAllViews();
@@ -956,12 +1004,8 @@ const Regles = {
         <td>${r.active ? '<span class="badge b-green">Oui</span>' : '<span class="badge b-gray">Non</span>'}</td>
         <td>
           <div style="display:flex;gap:4px">
-            <button class="btn btn-secondary btn-sm btn-icon" onclick="Regles.openEdit('${r.id}')" title="Modifier">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            </button>
-            <button class="btn btn-danger btn-sm btn-icon" onclick="Regles.delete('${r.id}')" title="Supprimer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            </button>
+            ${boutonAction('Regles', 'openEdit', r.id)}
+            ${boutonAction('Regles', 'delete', r.id)}
           </div>
         </td>
       </tr>`).join('');
@@ -997,16 +1041,16 @@ const Regles = {
     if (!nom) { showToast('Le nom de la règle est requis', 'error'); return; }
 
     const data = {
-      nom,
+      nom: nom,
       type:        document.getElementById('regle-type').value,
-      poids:       parseInt(document.getElementById('regle-poids').value) || 10,
+      poids:       getNumber('regle-poids') || 10,
       description: document.getElementById('regle-description').value.trim(),
       active:      document.getElementById('regle-active').value === 'true'
     };
 
     if (id) {
-      const idx = DB.regles.findIndex(r => r.id === id);
-      if (idx !== -1) DB.regles[idx] = { ...DB.regles[idx], ...data };
+      const ancien = DB.regles.find(r => r.id === id);
+      if (ancien) Object.assign(ancien, data);   // mettre à jour l'objet
       showToast('Règle mise à jour', 'success');
     } else {
       DB.regles.push({ id: generateId('R'), ...data });
@@ -1018,7 +1062,7 @@ const Regles = {
 
   delete(id) {
     const r = DB.regles.find(r => r.id === id);
-    confirmDelete(`la règle "${r?.nom || id}"`, () => {
+    confirmDelete(`la règle "${r ? r.nom : id}"`, () => {
       DB.regles = DB.regles.filter(r => r.id !== id);
       showToast('Règle supprimée', 'warning');
       App.refreshAllViews();
@@ -1032,11 +1076,11 @@ const Anomalies = {
     const tbody = document.getElementById('anomalies-table');
     if (!tbody) return;
 
-    const search       = (document.getElementById('filter-anomalies')?.value || '').toLowerCase();
-    const filterStatut = document.getElementById('filter-anomalies-statut')?.value || '';
-    const filterScore  = document.getElementById('filter-anomalies-score')?.value || '';
+    const search       = getValue('filter-anomalies').toLowerCase();
+    const filterStatut = getValue('filter-anomalies-statut');
+    const filterScore  = getValue('filter-anomalies-score');
 
-    let data = [...DB.anomalies];
+    let data = DB.anomalies.slice();   // copie du tableau
     if (search)       data = data.filter(a =>
       getNomUtilisateur(a.utilisateur_id).toLowerCase().includes(search) || a.id.toLowerCase().includes(search)
     );
@@ -1072,15 +1116,9 @@ const Anomalies = {
           <td style="font-size:11px;color:var(--text-muted)">${formatDate(a.date_detection)}</td>
           <td>
             <div style="display:flex;gap:4px">
-              <button class="btn btn-secondary btn-sm btn-icon" onclick="Anomalies.openDetail('${a.id}')" title="Voir">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-              <button class="btn btn-secondary btn-sm btn-icon" onclick="Anomalies.openEdit('${a.id}')" title="Modifier">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-              <button class="btn btn-danger btn-sm btn-icon" onclick="Anomalies.delete('${a.id}')" title="Supprimer">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-              </button>
+              ${boutonAction('Anomalies', 'openDetail', a.id)}
+              ${boutonAction('Anomalies', 'openEdit', a.id)}
+              ${boutonAction('Anomalies', 'delete', a.id)}
             </div>
           </td>
         </tr>`;
@@ -1120,13 +1158,13 @@ const Anomalies = {
     };
 
     if (id) {
-      const idx = DB.anomalies.findIndex(a => a.id === id);
-      if (idx !== -1) DB.anomalies[idx] = { ...DB.anomalies[idx], ...data };
+      const ancien = DB.anomalies.find(a => a.id === id);
+      if (ancien) Object.assign(ancien, data);   // mettre à jour l'objet
       showToast(`Anomalie ${id} mise à jour`, 'success');
     } else {
       const connexion = DB.connexions.find(c => c.id === data.connexion_id);
       const score     = connexion ? ScoreEngine.getScore(connexion) : 0;
-      DB.anomalies.push({ id: generateId('A'), ...data, regles_declenchees: [], score, date_detection: new Date().toISOString() });
+      DB.anomalies.push({ id: generateId('A'), ...data, regles_declenchees: [], score: score, date_detection: new Date().toISOString() });
       showToast('Anomalie créée', 'success');
     }
     closeModal('modal-anomalie');
@@ -1155,7 +1193,7 @@ const Anomalies = {
           ${scoreBadge(a.score)}
         </div>
       </div>
-      ${[
+      ${lignesDetail([
         ['ID Anomalie',         a.id],
         ['Utilisateur',         getNomUtilisateur(a.utilisateur_id)],
         ['Connexion liée',      a.connexion_id || '—'],
@@ -1170,11 +1208,7 @@ const Anomalies = {
           return `<span class="badge b-orange" style="margin:2px">${r ? r.nom : rid}</span>`;
         }).join('') || '<span class="badge b-green">Aucune</span>'],
         ['Commentaire',         a.commentaire ? `<em style="color:var(--text-secondary);font-size:12px">${a.commentaire}</em>` : '<span style="color:var(--text-muted)">—</span>']
-      ].map(([lbl, val]) => `
-        <div class="detail-row">
-          <div class="detail-lbl">${lbl}</div>
-          <div class="detail-val">${val}</div>
-        </div>`).join('')}
+      ])}
     `;
     openModal('modal-detail');
   }
@@ -1209,12 +1243,8 @@ const Analystes = {
         <td>${a.actif ? '<span class="badge b-green">Actif</span>' : '<span class="badge b-gray">Inactif</span>'}</td>
         <td>
           <div style="display:flex;gap:4px">
-            <button class="btn btn-secondary btn-sm btn-icon" onclick="Analystes.openEdit('${a.id}')" title="Modifier">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            </button>
-            <button class="btn btn-danger btn-sm btn-icon" onclick="Analystes.delete('${a.id}')" title="Supprimer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            </button>
+            ${boutonAction('Analystes', 'openEdit', a.id)}
+            ${boutonAction('Analystes', 'delete', a.id)}
           </div>
         </td>
       </tr>`).join('');
@@ -1249,18 +1279,15 @@ const Analystes = {
     if (!nom || !email) { showToast('Nom et email requis', 'error'); return; }
 
     const data = {
-      nom, email,
+      nom: nom, email: email,
       niveau:     document.getElementById('analyste-niveau').value,
       specialite: document.getElementById('analyste-specialite').value.trim(),
       actif:      document.getElementById('analyste-actif').value === 'true'
     };
 
     if (id) {
-      const idx = DB.analystes.findIndex(a => a.id === id);
-      if (idx !== -1) {
-        const existing = DB.analystes[idx];
-        DB.analystes[idx] = { ...existing, ...data, anomalies_traitees: existing.anomalies_traitees };
-      }
+      const ancien = DB.analystes.find(a => a.id === id);
+      if (ancien) Object.assign(ancien, data);   // anomalies_traitees ne change pas
       showToast(`${nom} mis à jour`, 'success');
     } else {
       DB.analystes.push({
@@ -1276,7 +1303,7 @@ const Analystes = {
 
   delete(id) {
     const a = DB.analystes.find(a => a.id === id);
-    confirmDelete(`l'analyste ${a?.nom || id}`, () => {
+    confirmDelete(`l'analyste ${a ? a.nom : id}`, () => {
       DB.analystes = DB.analystes.filter(a => a.id !== id);
       DB.anomalies.forEach(an => { if (an.analyste_id === id) an.analyste_id = null; });
       showToast('Analyste supprimé', 'warning');

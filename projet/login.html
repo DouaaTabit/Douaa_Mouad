@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CyberDetect — Connexion</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%230b1829%22/%3E%3Cpath%20d%3D%22M50%2015%20A24%2024%200%201%200%2050%2049%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2210%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2232%22%20r%3D%228%22%20fill%3D%22%23ff6a4d%22/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -81,7 +82,9 @@
     .brand {
       text-align: center; font-size: 30px; font-weight: 700;
       color: #fff; letter-spacing: -0.5px; margin-bottom: 28px;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
     }
+    .brand svg { width: 38px; height: 38px; }
 
     /* Alert */
     .alert {
@@ -350,7 +353,7 @@
 <div class="right-panel">
   <div class="right-inner">
 
-    <h1 class="brand">CyberDetect</h1>
+    <h1 class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M50 15 A24 24 0 1 0 50 49" fill="none" stroke="#ffffff" stroke-width="10"/><circle cx="34" cy="32" r="8" fill="#ff6a4d"/></svg>CyberDetect</h1>
 
     <!-- Alert box -->
     <div class="alert" id="alert-box">
@@ -423,7 +426,8 @@
 <script src="app.js"></script>
 <script>
 /* =================== NETWORK CANVAS BACKGROUND =================== */
-(function() {
+/* Animation du fond (balise canvas) */
+function lancerFond() {
   const canvas = document.getElementById('bg-canvas');
   const ctx    = canvas.getContext('2d');
 
@@ -431,7 +435,7 @@
   const BLUE   = '0,144,209';
   const RED    = '231,76,60';
 
-  let W, H, nodes, animId;
+  let W, H, nodes;
 
   function resize() {
     W = canvas.width  = canvas.offsetWidth;
@@ -454,7 +458,8 @@
 
   function init() {
     resize();
-    nodes = Array.from({ length: 65 }, mkNode);
+    nodes = [];
+    for (let i = 0; i < 65; i++) nodes.push(mkNode());
   }
 
   function draw() {
@@ -514,14 +519,13 @@
       if (n.x < 0 || n.x > W) n.vx *= -1;
       if (n.y < 0 || n.y > H) n.vy *= -1;
     });
-
-    animId = requestAnimationFrame(draw);
   }
 
-  window.addEventListener('resize', () => { cancelAnimationFrame(animId); init(); draw(); });
+  window.addEventListener('resize', init);
   init();
-  draw();
-})();
+  setInterval(draw, 16);   // redessiner environ 60 fois par seconde
+}
+lancerFond();
 
 /* =================== LOGIN LOGIC =================== */
 
@@ -592,8 +596,11 @@ function updateDots() {
   const wrap = document.getElementById('dots-wrap');
   if (!failCount) { bar.style.display = 'none'; return; }
   bar.style.display = 'flex';
-  wrap.innerHTML = Array(MAX_FAILS).fill(0).map((_, i) =>
-    `<div class="dot${i < failCount ? ' fail' : ''}"></div>`).join('');
+  let points = '';
+  for (let i = 0; i < MAX_FAILS; i++) {
+    points += `<div class="dot${i < failCount ? ' fail' : ''}"></div>`;
+  }
+  wrap.innerHTML = points;
 }
 
 function togglePassword() {
@@ -632,33 +639,35 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
 
   setTimeout(() => {
     const staff      = STAFF.find(a => a.email === email && a.password === password);
-    const isAdmin    = !!staff;
+    const isAdmin    = staff !== undefined;
     const account    = ACCOUNTS.find(a => a.email === email && a.password === password);
-    const userExists = [...ACCOUNTS, ...STAFF].find(a => a.email === email);
-    const succes     = !!(isAdmin || account);
+    const userExists = ACCOUNTS.concat(STAFF).find(a => a.email === email);
+    const succes     = isAdmin || account !== undefined;
 
     if (!succes) { failCount++; updateDots(); }
 
     const newConnexion = {
       id: generateId('C'),
       utilisateur_id: isAdmin ? staff.id : (userExists ? userExists.id : 'INCONNU'),
-      timestamp: now, pays, ip,
+      timestamp: now, pays: pays, ip: ip,
       user_agent: ua,
       nb_echecs: succes ? 0 : failCount,
-      succes, duree_session: 0
+      succes: succes, duree_session: 0
     };
 
     DB.connexions.push(newConnexion);
 
     if (!isAdmin && userExists) {
       const utilisateur = DB.utilisateurs.find(u => u.id === userExists.id);
-      const { score, regles_declenchees } = ScoreEngine.computeScore(newConnexion, utilisateur);
+      const resultat = ScoreEngine.computeScore(newConnexion, utilisateur);
+      const score = resultat.score;
       if (score >= 20) {
         DB.anomalies.push({
           id: generateId('A'),
           connexion_id: newConnexion.id,
           utilisateur_id: userExists.id,
-          regles_declenchees, score,
+          regles_declenchees: resultat.regles_declenchees,
+          score: score,
           statut: 'ouverte', analyste_id: null,
           date_detection: now,
           commentaire: `Connexion depuis ${pays} — Score IA : ${score}/100`
@@ -669,9 +678,9 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     localStorage.setItem('cyberdetect_connexions', JSON.stringify(DB.connexions));
     localStorage.setItem('cyberdetect_anomalies',  JSON.stringify(DB.anomalies));
     localStorage.setItem('cyberdetect_last_login', JSON.stringify({
-      email, role: staff?.role || 'user',
+      email: email, role: isAdmin ? staff.role : 'user',
       userId: isAdmin ? staff.id : (account ? account.id : null),
-      pays, ip, timestamp: now, succes
+      pays: pays, ip: ip, timestamp: now, succes: succes
     }));
 
     setLoading(false);
