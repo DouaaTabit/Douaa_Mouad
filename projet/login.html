@@ -640,8 +640,13 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
   setTimeout(() => {
     const staff      = STAFF.find(a => a.email === email && a.password === password);
     const isAdmin    = staff !== undefined;
-    const account    = ACCOUNTS.find(a => a.email === email && a.password === password);
-    const userExists = ACCOUNTS.concat(STAFF).find(a => a.email === email);
+    // Comptes = utilisateurs enregistrés (ancien mot de passe de démo si aucun nouveau)
+    const comptes    = DB.utilisateurs.map(u => {
+      const demo = ACCOUNTS.find(a => a.id === u.id);
+      return { id: u.id, email: u.email.toLowerCase(), password: u.mot_de_passe || (demo ? demo.password : '') };
+    });
+    const account    = comptes.find(a => a.email === email && a.password === password);
+    const userExists = comptes.concat(STAFF).find(a => a.email === email);
     const succes     = isAdmin || account !== undefined;
 
     if (!succes) { failCount++; updateDots(); }

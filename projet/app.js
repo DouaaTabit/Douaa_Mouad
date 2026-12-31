@@ -917,7 +917,8 @@ const Utilisateurs = {
   openCreate() {
     document.getElementById('modal-utilisateur-title').textContent = 'Nouvel utilisateur';
     document.getElementById('utilisateur-edit-id').value = '';
-    ['nom','email','dept','pays'].forEach(f => document.getElementById(`utilisateur-${f}`).value = '');
+    ['nom','email','mdp','pays'].forEach(f => document.getElementById(`utilisateur-${f}`).value = '');
+    document.getElementById('utilisateur-dept').value   = 'Finance';
     document.getElementById('utilisateur-hdebut').value = '8';
     document.getElementById('utilisateur-hfin').value   = '18';
     document.getElementById('utilisateur-statut').value = 'actif';
@@ -931,6 +932,7 @@ const Utilisateurs = {
     document.getElementById('utilisateur-edit-id').value  = id;
     document.getElementById('utilisateur-nom').value      = u.nom;
     document.getElementById('utilisateur-email').value    = u.email;
+    document.getElementById('utilisateur-mdp').value      = '';   // vide = ne pas changer
     document.getElementById('utilisateur-dept').value     = u.departement;
     document.getElementById('utilisateur-pays').value     = u.pays_habituel;
     document.getElementById('utilisateur-hdebut').value   = u.heure_habituelle_debut;
@@ -945,6 +947,14 @@ const Utilisateurs = {
     const email = document.getElementById('utilisateur-email').value.trim();
     if (!nom || !email) { showToast('Nom et email requis', 'error'); return; }
 
+    const mdp = document.getElementById('utilisateur-mdp').value;
+    if (!id && !mdp) { showToast('Mot de passe requis', 'error'); return; }
+    if (mdp.includes('<') || mdp.includes('"')) { showToast('Mot de passe : les caractères < et " sont interdits', 'error'); return; }
+
+    const mail = email.toLowerCase();
+    const existe = DB.utilisateurs.find(u => u.email.toLowerCase() === mail && u.id !== id);
+    if (existe || mail === 'admin@app.com' || mail === 'user@app.com') { showToast('Cet email est déjà utilisé', 'error'); return; }
+
     const data = {
       nom: nom, email: email,
       departement:          document.getElementById('utilisateur-dept').value.trim() || 'Non défini',
@@ -953,6 +963,7 @@ const Utilisateurs = {
       heure_habituelle_fin:   getNumber('utilisateur-hfin') || 18,
       statut: document.getElementById('utilisateur-statut').value
     };
+    if (mdp) data.mot_de_passe = mdp;
 
     if (id) {
       const ancien = DB.utilisateurs.find(u => u.id === id);
