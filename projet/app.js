@@ -344,7 +344,7 @@ const DEMO_DATA = {
     { "id": "R006", "nom": "Session très courte (< 5 min)", "description": "Accès et déconnexion quasi-immédiate après succès",         "poids": 10, "active": false, "type": "comportement" }
   ],
   "anomalies": [
-    { "id": "A001", "connexion_id": "C001", "utilisateur_id": "U001", "regles_declenchees": ["R001","R002","R003"], "score": 90,  "statut": "ouverte",  "analyste_id": "AN001", "date_detection": "2024-01-15T02:35:00", "commentaire": "Brute force depuis Russie en pleine nuit" },
+    { "id": "A001", "connexion_id": "C001", "utilisateur_id": "U001", "regles_declenchees": ["R001","R002","R003"], "score": 83,  "statut": "ouverte",  "analyste_id": "AN001", "date_detection": "2024-01-15T02:35:00", "commentaire": "Brute force depuis Russie en pleine nuit" },
     { "id": "A002", "connexion_id": "C003", "utilisateur_id": "U003", "regles_declenchees": ["R001","R002","R003"], "score": 95,  "statut": "en_cours", "analyste_id": "AN002", "date_detection": "2024-01-15T03:16:00", "commentaire": "Tentatives massives depuis Chine" },
     { "id": "A003", "connexion_id": "C007", "utilisateur_id": "U006", "regles_declenchees": ["R001","R005"],        "score": 65,  "statut": "fermée",   "analyste_id": "AN001", "date_detection": "2024-01-15T01:23:00", "commentaire": "curl depuis Chine - accès légitime dev confirmé" },
     { "id": "A004", "connexion_id": "C008", "utilisateur_id": "U007", "regles_declenchees": ["R001","R002","R003"], "score": 88,  "statut": "ouverte",  "analyste_id": null,    "date_detection": "2024-01-15T04:06:00", "commentaire": "" },

@@ -145,10 +145,10 @@ class Charts {
 
       const round   = s.type === 'doughnut' || s.type === 'pie';
       const isRadar = s.type === 'radar';
-      const bgColor = s.colors || (round || isRadar
+      const bgColor = s.colors || (round
         ? ['#00bfb3','#0090d1','#a29bfe','#ff9f43','#ff6b6b','#00b894']
         : 'rgba(0,191,179,0.2)');
-      const bdColor = (round || isRadar) ? 'transparent' : '#00bfb3';
+      const bdColor = round ? 'transparent' : '#00bfb3';
 
       let scales = {};
       if (!round && !isRadar) {
@@ -176,7 +176,7 @@ class Charts {
             backgroundColor: bgColor,
             borderColor: bdColor,
             borderWidth: round ? 0 : 2,
-            fill: (!round && !isRadar),
+            fill: !round,
             tension: 0.4,
             pointBackgroundColor: '#00bfb3'
           }]
@@ -230,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  Theme.apply('dark');
+  Theme.apply(localStorage.getItem('cd_theme') || 'dark');
 
   let charts;
   if (dashboard) {
