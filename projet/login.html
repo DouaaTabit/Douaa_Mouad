@@ -634,6 +634,13 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
   const ua       = navigator.userAgent || 'Unknown';
   const now      = new Date().toISOString();
 
+  // Un compte suspendu ne peut pas se connecter
+  const suspendu = DB.utilisateurs.find(u => u.email.toLowerCase() === email && u.statut === 'suspendu');
+  if (suspendu) {
+    showAlert('Compte suspendu. Contactez votre administrateur.', 'error');
+    return;
+  }
+
   clearAlert();
   setLoading(true);
 
