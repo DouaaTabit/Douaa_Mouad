@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberDetect — Connexion</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%230b1829%22/%3E%3Cpath%20d%3D%22M50%2015%20A24%2024%200%201%200%2050%2049%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2210%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2232%22%20r%3D%228%22%20fill%3D%22%23ff6a4d%22/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       CYBERDETECT — Login Page
+       Full-screen split layout with animated
+       cyber-network canvas background
+       ============================================ */
+    :root {
+      --navy:       #07111f;
+      --navy-2:     #0b1829;
+      --navy-3:     #0d1f35;
+      --navy-4:     #112540;
+      --teal:       #00bfb3;
+      --teal-dark:  #008f86;
+      --teal-dim:   rgba(0,191,179,0.12);
+      --teal-glow:  rgba(0,191,179,0.25);
+      --red:        #e74c3c;
+      --red-dim:    rgba(231,76,60,0.12);
+      --green:      #00b894;
+      --green-dim:  rgba(0,184,148,0.12);
+      --orange:     #e67e22;
+      --text-1:     #e8edf5;
+      --text-2:     #8fa5c0;
+      --text-3:     #4a6580;
+      --text-4:     #2d4a65;
+      --border:     #12263d;
+      --border-2:   #183350;
+      --border-act: #00bfb3;
+      --font:       'Inter', system-ui, sans-serif;
+      --mono:       'JetBrains Mono', monospace;
+      --r:          5px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; }
+
+    body {
+      font-family: var(--font);
+      background: var(--navy);
+      color: var(--text-1);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =================== FOND PLEIN ÉCRAN =================== */
+    .background { position: fixed; inset: 0; overflow: hidden; }
+    #bg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .scan-line {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(0,191,179,0.4), transparent);
+      animation: scan 6s linear infinite; pointer-events: none;
+    }
+    @keyframes scan {
+      0% { top: -2px; opacity: 0; } 5% { opacity: 1; }
+      95% { opacity: 1; } 100% { top: 100%; opacity: 0; }
+    }
+
+    /* =================== CARTE DE CONNEXION =================== */
+    .right-panel {
+      position: relative; z-index: 1;
+      width: min(400px, calc(100% - 32px));
+      margin: auto;
+      padding: 40px 36px;
+      background: rgba(11,24,41,0.55);          /* 0.55 = opacité de la carte */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(0,191,179,0.22);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+    .brand {
+      text-align: center; font-size: 30px; font-weight: 700;
+      color: #fff; letter-spacing: -0.5px; margin-bottom: 28px;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+    }
+    .brand svg { width: 38px; height: 38px; }
+
+    /* Alert */
+    .alert {
+      border-radius: var(--r);
+      padding: 10px 13px;
+      font-size: 12px;
+      display: none;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 16px;
+      border-left: 3px solid;
+    }
+    .alert svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; }
+    .alert.error   { background: var(--red-dim);   border-color: var(--red);   color: #ff6b6b; }
+    .alert.success { background: var(--green-dim);  border-color: var(--green); color: #55efc4; }
+    .alert.warning { background: rgba(230,126,34,.1); border-color: var(--orange); color: #ff9f43; }
+    .alert.show    { display: flex; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+
+    /* Form elements */
+    .form-group { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      pointer-events: none;
+      display: flex;
+    }
+    .input-icon svg { width: 14px; height: 14px; }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      background: rgba(13,31,53,0.45);
+      border: 1px solid var(--border-2);
+      color: var(--text-1);
+      padding: 10px 12px 10px 36px;
+      border-radius: var(--r);
+      font-size: 12px;
+      font-family: var(--font);
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    input:focus {
+      border-color: var(--border-act);
+      box-shadow: 0 0 0 3px rgba(0,191,179,0.10);
+    }
+    input::placeholder { color: var(--text-2); opacity: .6; }
+
+    .password-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-3);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 3px;
+      display: flex;
+      transition: color 150ms;
+    }
+    .password-toggle:hover { color: var(--teal); }
+    .password-toggle svg { width: 14px; height: 14px; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    select {
+      width: 100%;
+      background: rgba(13,31,53,0.45);
+      border: 1px solid var(--border-2);
+      color: var(--text-1);
+      padding: 10px 12px;
+      border-radius: var(--r);
+      font-size: 12px;
+      font-family: var(--font);
+      outline: none;
+      cursor: pointer;
+      transition: border-color 150ms;
+    }
+    select:focus { border-color: var(--border-act); }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      background: var(--teal);
+      color: #07111f;
+      border: none;
+      border-radius: var(--r);
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--font);
+      cursor: pointer;
+      transition: background 150ms, box-shadow 150ms, transform 100ms;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.3px;
+    }
+    .btn-submit:hover  {
+      background: #00d9cb;
+      box-shadow: 0 0 20px rgba(0,191,179,0.4);
+    }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-submit svg { width: 15px; height: 15px; }
+
+    /* Attempts dots */
+    .attempts-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-3);
+    }
+    .attempts-dots { display: flex; gap: 4px; }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--border-2);
+      transition: background 300ms;
+    }
+    .dot.fail { background: var(--red); }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 22px 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider span {
+      font-size: 10px;
+      color: var(--text-3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Demo accounts */
+    .demo-title {
+      font-size: 10px;
+      color: var(--text-3);
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .demo-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .demo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--navy-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      cursor: pointer;
+      transition: border-color 150ms, background 150ms;
+    }
+    .demo-item:hover {
+      border-color: rgba(0,191,179,0.4);
+      background: var(--navy-4);
+    }
+
+    .demo-email { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
+    .demo-dept  { font-size: 10.5px; color: var(--text-3); margin-top: 1px; }
+    .demo-use {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--teal);
+      background: rgba(0,191,179,0.10);
+      border: 1px solid rgba(0,191,179,0.25);
+      padding: 2px 8px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(7,17,31,0.4);
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Transition overlay */
+    .lock-anim {
+      position: fixed;
+      inset: 0;
+      background: rgba(7,17,31,0.96);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .lock-anim.show { display: flex; animation: fadeIn 0.3s ease; }
+    .lock-icon { animation: lockPulse 0.8s ease infinite alternate; }
+    @keyframes lockPulse {
+      from { opacity:0.6; transform:scale(0.95); }
+      to   { opacity:1;   transform:scale(1.05); }
+    }
+    .lock-text { font-size: 14px; color: var(--text-2); }
+    .lock-sub  { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+
+  </style>
+</head>
+<body>
+
+<!-- ===== TRANSITION OVERLAY ===== -->
+<div class="lock-anim" id="transition-screen">
+  <div class="lock-icon">
+    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#00bfb3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </svg>
+  </div>
+  <div class="lock-text">Authentification réussie</div>
+  <div class="lock-sub" id="transition-user">Chargement du tableau de bord…</div>
+</div>
+
+<!-- ===== FOND ANIMÉ ===== -->
+<div class="background" aria-hidden="true">
+  <canvas id="bg-canvas"></canvas>
+  <div class="scan-line"></div>
+</div>
+
+<!-- ===== RIGHT PANEL ===== -->
+<div class="right-panel">
+  <div class="right-inner">
+
+    <h1 class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M50 15 A24 24 0 1 0 50 49" fill="none" stroke="#ffffff" stroke-width="10"/><circle cx="34" cy="32" r="8" fill="#ff6a4d"/></svg>CyberDetect</h1>
+
+    <!-- Alert box -->
+    <div class="alert" id="alert-box">
+      <svg id="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span id="alert-text"></span>
+    </div>
+
+    <form id="login-form" autocomplete="off">
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="inp-email">Adresse email</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </span>
+          <input type="email" id="inp-email" placeholder="prenom.nom@corp.fr" required autocomplete="off" />
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="inp-password">Mot de passe</label>
+        <div class="input-wrap">
+          <span class="input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input type="password" id="inp-password" placeholder="••••••••" required />
+          <button type="button" class="password-toggle" onclick="togglePassword()">
+            <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- hidden fields — still needed for scoring logic -->
+      <input type="hidden" id="inp-pays" value="FR" />
+      <input type="hidden" id="inp-ip"   value="" />
+
+      <div style="height:8px"></div>
+
+      <button type="submit" class="btn-submit" id="btn-submit">
+        <span id="btn-text">Se connecter</span>
+        <span class="spinner" id="btn-spinner"></span>
+        <svg id="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </button>
+
+    </form>
+
+    <!-- Attempts indicator -->
+    <div class="attempts-bar" id="attempts-bar" style="display:none">
+      <span>Tentatives échouées</span>
+      <div class="attempts-dots" id="dots-wrap"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+/* =================== NETWORK CANVAS BACKGROUND =================== */
+/* Animation du fond (balise canvas) */
+function lancerFond() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx    = canvas.getContext('2d');
+
+  const TEAL   = '0,191,179';
+  const BLUE   = '0,144,209';
+  const RED    = '231,76,60';
+
+  let W, H, nodes;
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  function mkNode() {
+    const risky = Math.random() < 0.12;
+    return {
+      x:   Math.random() * W,
+      y:   Math.random() * H,
+      vx:  (Math.random() - 0.5) * 0.4,
+      vy:  (Math.random() - 0.5) * 0.4,
+      r:   risky ? 4 : (Math.random() * 2 + 1.5),
+      color: risky ? RED : (Math.random() < 0.5 ? TEAL : BLUE),
+      risky,
+      pulse: Math.random() * Math.PI * 2,
+    };
+  }
+
+  function init() {
+    resize();
+    nodes = [];
+    for (let i = 0; i < 65; i++) nodes.push(mkNode());
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    /* Dark background gradient */
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0,   '#07111f');
+    bg.addColorStop(0.5, '#0a1828');
+    bg.addColorStop(1,   '#071320');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    /* Connections */
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist > 160) continue;
+
+        const alpha = (1 - dist / 160) * 0.35;
+        const c = (a.risky || b.risky) ? RED : TEAL;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(${c},${alpha})`;
+        ctx.lineWidth   = 0.8;
+        ctx.stroke();
+      }
+    }
+
+    /* Nodes */
+    nodes.forEach(n => {
+      n.pulse += 0.04;
+      const pulseFactor = n.risky ? 1 + 0.4 * Math.sin(n.pulse) : 1;
+      const r = n.r * pulseFactor;
+
+      /* Glow */
+      const grd = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 4);
+      grd.addColorStop(0,   `rgba(${n.color},0.5)`);
+      grd.addColorStop(1,   `rgba(${n.color},0)`);
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r * 4, 0, Math.PI * 2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+
+      /* Dot */
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${n.color},0.9)`;
+      ctx.fill();
+
+      /* Move */
+      n.x += n.vx;
+      n.y += n.vy;
+      if (n.x < 0 || n.x > W) n.vx *= -1;
+      if (n.y < 0 || n.y > H) n.vy *= -1;
+    });
+  }
+
+  window.addEventListener('resize', init);
+  init();
+  setInterval(draw, 16);   // redessiner environ 60 fois par seconde
+}
+lancerFond();
+
+/* =================== LOGIN LOGIC =================== */
+
+const ACCOUNTS = [
+  { email: 'alice.martin@corp.fr',  password: 'Alice2024!',  id: 'U001', dept: 'Finance' },
+  { email: 'bob.dupont@corp.fr',    password: 'Bob2024!',    id: 'U002', dept: 'IT' },
+  { email: 'clara.lefevre@corp.fr', password: 'Clara2024!',  id: 'U003', dept: 'RH' },
+  { email: 'david.morel@corp.fr',   password: 'David2024!',  id: 'U004', dept: 'Commercial' },
+  { email: 'eve.bernard@corp.fr',   password: 'Eve2024!',    id: 'U005', dept: 'Direction' },
+  { email: 'frank.chen@corp.fr',    password: 'Frank2024!',  id: 'U006', dept: 'IT' },
+  { email: 'grace.kim@corp.fr',     password: 'Grace2024!',  id: 'U007', dept: 'Finance' }
+];
+
+const STAFF = [
+  { email: 'admin@app.com', password: 'Admin@123', id: 'ADMIN', role: 'admin', dept: 'Administrateur' },
+  { email: 'user@app.com',  password: 'User@123',  id: 'USER',  role: 'user',  dept: 'Lecture seule' }
+];
+
+let failCount = 0;
+const MAX_FAILS = 5;
+
+function renderDemoAccounts() {
+  document.getElementById('demo-list').innerHTML = STAFF.map(a => `
+    <div class="demo-item" onclick="fillDemo('${a.email}','${a.password}')">
+      <div>
+        <div class="demo-email">${a.email}</div>
+        <div class="demo-dept">${a.dept} · ${a.password}</div>
+      </div>
+      <span class="demo-use">Utiliser</span>
+    </div>`).join('');
+}
+
+function fillDemo(email, pwd) {
+  document.getElementById('inp-email').value    = email;
+  document.getElementById('inp-password').value = pwd;
+  document.getElementById('inp-pays').value     = 'FR';
+  document.getElementById('inp-ip').value       = randomIP('192.168');
+  clearAlert();
+}
+
+function randomIP(prefix) {
+  return `${prefix}.${Math.floor(Math.random()*254)+1}.${Math.floor(Math.random()*254)+1}`;
+}
+
+function randomRiskyIP() {
+  const pools = ['185.220.','103.21.','1.180.','5.144.','175.45.'];
+  const pool  = pools[Math.floor(Math.random() * pools.length)];
+  return pool + (Math.floor(Math.random()*254)+1) + '.' + (Math.floor(Math.random()*254)+1);
+}
+
+function showAlert(msg, type) {
+  const box = document.getElementById('alert-box');
+  box.className = `alert ${type} show`;
+  document.getElementById('alert-text').textContent = msg;
+}
+function clearAlert() { document.getElementById('alert-box').className = 'alert'; }
+
+function setLoading(on) {
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = on;
+  document.getElementById('btn-spinner').style.display = on ? 'block' : 'none';
+  document.getElementById('btn-icon').style.display    = on ? 'none'  : 'block';
+  document.getElementById('btn-text').textContent      = on ? 'Vérification…' : 'Se connecter';
+}
+
+function updateDots() {
+  const bar  = document.getElementById('attempts-bar');
+  const wrap = document.getElementById('dots-wrap');
+  if (!failCount) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  let points = '';
+  for (let i = 0; i < MAX_FAILS; i++) {
+    points += `<div class="dot${i < failCount ? ' fail' : ''}"></div>`;
+  }
+  wrap.innerHTML = points;
+}
+
+function togglePassword() {
+  const inp  = document.getElementById('inp-password');
+  const icon = document.getElementById('eye-icon');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+  } else {
+    inp.type = 'password';
+    icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+  }
+}
+
+window.addEventListener('load', () => {
+  document.getElementById('inp-ip').value = randomIP('192.168');
+  if (document.getElementById('demo-list')) renderDemoAccounts();
+});
+
+document.getElementById('login-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (failCount >= MAX_FAILS) {
+    showAlert('Compte bloqué après 5 tentatives. Contactez votre administrateur SOC.', 'error');
+    return;
+  }
+
+  const email    = document.getElementById('inp-email').value.trim().toLowerCase();
+  const password = document.getElementById('inp-password').value;
+  const pays     = document.getElementById('inp-pays').value;
+  const ip       = document.getElementById('inp-ip').value.trim() || randomIP('192.168');
+  const ua       = navigator.userAgent || 'Unknown';
+  const now      = new Date().toISOString();
+
+  clearAlert();
+  setLoading(true);
+
+  setTimeout(() => {
+    const staff      = STAFF.find(a => a.email === email && a.password === password);
+    const isAdmin    = staff !== undefined;
+    const account    = ACCOUNTS.find(a => a.email === email && a.password === password);
+    const userExists = ACCOUNTS.concat(STAFF).find(a => a.email === email);
+    const succes     = isAdmin || account !== undefined;
+
+    if (!succes) { failCount++; updateDots(); }
+
+    const newConnexion = {
+      id: generateId('C'),
+      utilisateur_id: isAdmin ? staff.id : (userExists ? userExists.id : 'INCONNU'),
+      timestamp: now, pays: pays, ip: ip,
+      user_agent: ua,
+      nb_echecs: succes ? 0 : failCount,
+      succes: succes, duree_session: 0
+    };
+
+    DB.connexions.push(newConnexion);
+
+    if (!isAdmin && userExists) {
+      const utilisateur = DB.utilisateurs.find(u => u.id === userExists.id);
+      const resultat = ScoreEngine.computeScore(newConnexion, utilisateur);
+      const score = resultat.score;
+      if (score >= 20) {
+        DB.anomalies.push({
+          id: generateId('A'),
+          connexion_id: newConnexion.id,
+          utilisateur_id: userExists.id,
+          regles_declenchees: resultat.regles_declenchees,
+          score: score,
+          statut: 'ouverte', analyste_id: null,
+          date_detection: now,
+          commentaire: `Connexion depuis ${pays} — Score IA : ${score}/100`
+        });
+      }
+    }
+
+    localStorage.setItem('cyberdetect_connexions', JSON.stringify(DB.connexions));
+    localStorage.setItem('cyberdetect_anomalies',  JSON.stringify(DB.anomalies));
+    localStorage.setItem('cyberdetect_last_login', JSON.stringify({
+      email: email, role: isAdmin ? staff.role : 'user',
+      userId: isAdmin ? staff.id : (account ? account.id : null),
+      pays: pays, ip: ip, timestamp: now, succes: succes
+    }));
+
+    setLoading(false);
+
+    if (succes) {
+      const name = isAdmin ? staff.dept : account.email.split('@')[0].replace('.', ' ');
+      document.getElementById('transition-user').textContent = `Bienvenue, ${name}`;
+      document.getElementById('transition-screen').classList.add('show');
+      setTimeout(() => { window.location.href = 'index.html'; }, 1800);
+    } else {
+      if (failCount >= MAX_FAILS) {
+        showAlert(`Compte bloqué — ${MAX_FAILS} tentatives échouées. Incident enregistré.`, 'error');
+      } else if (!userExists) {
+        showAlert('Adresse email introuvable dans le système.', 'error');
+      } else {
+        showAlert(`Mot de passe incorrect. Tentative ${failCount}/${MAX_FAILS} enregistrée.`, 'error');
+      }
+      /* Shake the right panel */
+      const rp = document.querySelector('.right-panel');
+      rp.style.animation = 'none';
+      rp.offsetHeight;
+      rp.style.animation = 'shake 0.4s ease';
+    }
+  }, 320);
+});
+
+const _style = document.createElement('style');
+_style.textContent = `
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-8px)}
+    40%{transform:translateX(8px)}
+    60%{transform:translateX(-5px)}
+    80%{transform:translateX(5px)}
+  }`;
+document.head.appendChild(_style);
+</script>
+<script src="features.js"></script>
+</body>
+</html>
