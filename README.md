@@ -6,9 +6,9 @@ Application web de **détection des connexions suspectes** pour une équipe de s
 Un mot de passe volé permet de se connecter comme un utilisateur normal. CyberDetect repère les connexions inhabituelles (heure, pays, nombre d'échecs, outil utilisé) pour qu'un analyste puisse les vérifier.
 
 ## Aperçu
-![Page de connexion](captures/connexion.png)
+![Page de connexion](projet/captures/connexion.png)
 
-![Tableau de bord](captures/tableau-de-bord.png)
+![Tableau de bord](projet/captures/tableau-de-bord.png)
 
 ## Fonctionnalités
 - Page de connexion avec fond animé ; un compte est suspendu après 5 échecs (l'administrateur peut le réactiver)
