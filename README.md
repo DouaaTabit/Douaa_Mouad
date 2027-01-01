@@ -62,15 +62,20 @@ Dans les outils du navigateur (F12), supprimer les clés `localStorage` qui comm
 
 ## Organisation
 ```
-projet/
-├── login.html    page de connexion
-├── index.html    tableau de bord
-├── app.js        données, score et affichage
-├── features.js   langues, thème, rôles, graphiques
-├── styles.css    apparence
-├── extras.css    logo et adaptation aux écrans
-├── README.md     ce document
-└── data/         exemple de données (non lu par l'application)
+.
+├── projet/
+│   ├── captures/
+│   │   ├── connexion.png
+│   │   └── tableau-de-bord.png
+│   ├── data/
+│   │   └── demo-data.json
+│   ├── app.js
+│   ├── extras.css
+│   ├── features.js
+│   ├── index.html
+│   ├── login.html
+│   └── styles.css
+└── README.md
 ```
 
 ## Limites
