@@ -622,7 +622,11 @@ window.addEventListener('load', () => {
 
 document.getElementById('login-form').addEventListener('submit', function(e) {
   e.preventDefault();
-  if (failCount >= MAX_FAILS) {
+  // Utilisateur visé par cet email (pour compter ses échecs)
+  const saisi = document.getElementById('inp-email').value.trim().toLowerCase();
+  const vise  = DB.utilisateurs.find(u => u.email.toLowerCase() === saisi);
+
+  if (!vise && failCount >= MAX_FAILS) {
     showAlert('Compte bloqué après 5 tentatives. Contactez votre administrateur SOC.', 'error');
     return;
   }
@@ -656,7 +660,14 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     const userExists = comptes.concat(STAFF).find(a => a.email === email);
     const succes     = isAdmin || account !== undefined;
 
-    if (!succes) { failCount++; updateDots(); }
+    if (vise) {
+      // Les échecs sont gardés dans le compte, même après un rechargement
+      vise.echecs = succes ? 0 : (vise.echecs || 0) + 1;
+      if (vise.echecs >= MAX_FAILS) vise.statut = 'suspendu';
+      localStorage.setItem('cyberdetect_utilisateurs', JSON.stringify(DB.utilisateurs));
+      failCount = vise.echecs;
+      updateDots();
+    } else if (!succes) { failCount++; updateDots(); }
 
     const newConnexion = {
       id: generateId('C'),
@@ -703,7 +714,10 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
       document.getElementById('transition-screen').classList.add('show');
       setTimeout(() => { window.location.href = 'index.html'; }, 1800);
     } else {
-      if (failCount >= MAX_FAILS) {
+      if (vise && vise.statut === 'suspendu') {
+        showAlert('Compte suspendu après 5 tentatives échouées. Contactez votre administrateur.', 'error');
+        failCount = 0;   // l'admin peut se connecter sur la même page
+      } else if (failCount >= MAX_FAILS) {
         showAlert(`Compte bloqué — ${MAX_FAILS} tentatives échouées. Incident enregistré.`, 'error');
       } else if (!userExists) {
         showAlert('Adresse email introuvable dans le système.', 'error');

@@ -964,6 +964,7 @@ const Utilisateurs = {
       statut: document.getElementById('utilisateur-statut').value
     };
     if (mdp) data.mot_de_passe = mdp;
+    if (data.statut === 'actif') data.echecs = 0;   // réactivation : compteur à zéro
 
     if (id) {
       const ancien = DB.utilisateurs.find(u => u.id === id);

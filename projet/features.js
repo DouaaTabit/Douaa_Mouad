@@ -10,6 +10,7 @@ const DICO = {
  'Rechercher utilisateur, IP, pays…':['Search user, IP, country…','ابحث عن مستخدم أو IP أو بلد…'],'Rechercher nom, email…':['Search name, email…','ابحث بالاسم أو البريد…'],'Rechercher utilisateur, ID…':['Search user, ID…','ابحث عن مستخدم أو معرف…'],
  'Anomalies par statut':['Anomalies by status','الحالات حسب الوضع'],'Connexions par jour':['Logins per day','الاتصالات اليومية'],'Règles déclenchées':['Triggered rules','القواعد المفعلة'],'Succès / échecs':['Success / failure','نجاح / فشل'],
  'Anomalies par analyste':['Anomalies by analyst','الحالات حسب المحلل'],
+ 'Compte suspendu après 5 tentatives échouées. Contactez votre administrateur.':['Account suspended after 5 failed attempts. Contact your administrator.','تم إيقاف الحساب بعد 5 محاولات فاشلة. اتصل بالمسؤول.'],
  'Overview':['Overview','نظرة عامة'],
  'Entities':['Entities','الكيانات'],
  'Anomaly Platform':['Anomaly Platform','منصة كشف الشذوذ'],
