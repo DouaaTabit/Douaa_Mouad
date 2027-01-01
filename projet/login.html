@@ -9,11 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    /* ============================================
-       CYBERDETECT — Login Page
-       Full-screen split layout with animated
-       cyber-network canvas background
-       ============================================ */
     :root {
       --navy:       #07111f;
       --navy-2:     #0b1829;
@@ -53,7 +48,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* =================== FOND PLEIN ÉCRAN =================== */
     .background { position: fixed; inset: 0; overflow: hidden; }
     #bg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .scan-line {
@@ -66,13 +60,12 @@
       95% { opacity: 1; } 100% { top: 100%; opacity: 0; }
     }
 
-    /* =================== CARTE DE CONNEXION =================== */
     .right-panel {
       position: relative; z-index: 1;
       width: min(400px, calc(100% - 32px));
       margin: auto;
       padding: 40px 36px;
-      background: rgba(11,24,41,0.55);          /* 0.55 = opacité de la carte */
+      background: rgba(11,24,41,0.55);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(0,191,179,0.22);
@@ -86,7 +79,6 @@
     }
     .brand svg { width: 38px; height: 38px; }
 
-    /* Alert */
     .alert {
       border-radius: var(--r);
       padding: 10px 13px;
@@ -105,7 +97,6 @@
 
     @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
 
-    /* Form elements */
     .form-group { margin-bottom: 16px; }
 
     label {
@@ -186,7 +177,6 @@
     }
     select:focus { border-color: var(--border-act); }
 
-    /* Submit button */
     .btn-submit {
       width: 100%;
       background: var(--teal);
@@ -214,7 +204,6 @@
     .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-submit svg { width: 15px; height: 15px; }
 
-    /* Attempts dots */
     .attempts-bar {
       display: flex;
       align-items: center;
@@ -232,70 +221,6 @@
     }
     .dot.fail { background: var(--red); }
 
-    /* Divider */
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 22px 0;
-    }
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-    .divider span {
-      font-size: 10px;
-      color: var(--text-3);
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    /* Demo accounts */
-    .demo-title {
-      font-size: 10px;
-      color: var(--text-3);
-      font-weight: 700;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .demo-list { display: flex; flex-direction: column; gap: 6px; }
-
-    .demo-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      background: var(--navy-3);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      cursor: pointer;
-      transition: border-color 150ms, background 150ms;
-    }
-    .demo-item:hover {
-      border-color: rgba(0,191,179,0.4);
-      background: var(--navy-4);
-    }
-
-    .demo-email { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
-    .demo-dept  { font-size: 10.5px; color: var(--text-3); margin-top: 1px; }
-    .demo-use {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--teal);
-      background: rgba(0,191,179,0.10);
-      border: 1px solid rgba(0,191,179,0.25);
-      padding: 2px 8px;
-      border-radius: 20px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* Spinner */
     .spinner {
       width: 15px; height: 15px;
       border: 2px solid rgba(7,17,31,0.4);
@@ -306,7 +231,6 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Transition overlay */
     .lock-anim {
       position: fixed;
       inset: 0;
@@ -331,7 +255,6 @@
 </head>
 <body>
 
-<!-- ===== TRANSITION OVERLAY ===== -->
 <div class="lock-anim" id="transition-screen">
   <div class="lock-icon">
     <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#00bfb3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -343,19 +266,16 @@
   <div class="lock-sub" id="transition-user">Chargement du tableau de bord…</div>
 </div>
 
-<!-- ===== FOND ANIMÉ ===== -->
 <div class="background" aria-hidden="true">
   <canvas id="bg-canvas"></canvas>
   <div class="scan-line"></div>
 </div>
 
-<!-- ===== RIGHT PANEL ===== -->
 <div class="right-panel">
   <div class="right-inner">
 
     <h1 class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><path d="M50 15 A24 24 0 1 0 50 49" fill="none" stroke="#ffffff" stroke-width="10"/><circle cx="34" cy="32" r="8" fill="#ff6a4d"/></svg>CyberDetect</h1>
 
-    <!-- Alert box -->
     <div class="alert" id="alert-box">
       <svg id="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
@@ -365,7 +285,6 @@
 
     <form id="login-form" autocomplete="off">
 
-      <!-- Email -->
       <div class="form-group">
         <label for="inp-email">Adresse email</label>
         <div class="input-wrap">
@@ -379,7 +298,6 @@
         </div>
       </div>
 
-      <!-- Password -->
       <div class="form-group">
         <label for="inp-password">Mot de passe</label>
         <div class="input-wrap">
@@ -398,7 +316,6 @@
         </div>
       </div>
 
-      <!-- hidden fields — still needed for scoring logic -->
       <input type="hidden" id="inp-pays" value="FR" />
       <input type="hidden" id="inp-ip"   value="" />
 
@@ -414,7 +331,6 @@
 
     </form>
 
-    <!-- Attempts indicator -->
     <div class="attempts-bar" id="attempts-bar" style="display:none">
       <span>Tentatives échouées</span>
       <div class="attempts-dots" id="dots-wrap"></div>
@@ -425,8 +341,6 @@
 
 <script src="app.js"></script>
 <script>
-/* =================== NETWORK CANVAS BACKGROUND =================== */
-/* Animation du fond (balise canvas) */
 function lancerFond() {
   const canvas = document.getElementById('bg-canvas');
   const ctx    = canvas.getContext('2d');
@@ -465,7 +379,6 @@ function lancerFond() {
   function draw() {
     ctx.clearRect(0, 0, W, H);
 
-    /* Dark background gradient */
     const bg = ctx.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0,   '#07111f');
     bg.addColorStop(0.5, '#0a1828');
@@ -473,7 +386,6 @@ function lancerFond() {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    /* Connections */
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
         const a = nodes[i], b = nodes[j];
@@ -492,13 +404,11 @@ function lancerFond() {
       }
     }
 
-    /* Nodes */
     nodes.forEach(n => {
       n.pulse += 0.04;
       const pulseFactor = n.risky ? 1 + 0.4 * Math.sin(n.pulse) : 1;
       const r = n.r * pulseFactor;
 
-      /* Glow */
       const grd = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 4);
       grd.addColorStop(0,   `rgba(${n.color},0.5)`);
       grd.addColorStop(1,   `rgba(${n.color},0)`);
@@ -507,13 +417,11 @@ function lancerFond() {
       ctx.fillStyle = grd;
       ctx.fill();
 
-      /* Dot */
       ctx.beginPath();
       ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(${n.color},0.9)`;
       ctx.fill();
 
-      /* Move */
       n.x += n.vx;
       n.y += n.vy;
       if (n.x < 0 || n.x > W) n.vx *= -1;
@@ -523,11 +431,9 @@ function lancerFond() {
 
   window.addEventListener('resize', init);
   init();
-  setInterval(draw, 16);   // redessiner environ 60 fois par seconde
+  setInterval(draw, 16);
 }
 lancerFond();
-
-/* =================== LOGIN LOGIC =================== */
 
 const ACCOUNTS = [
   { email: 'alice.martin@corp.fr',  password: 'Alice2024!',  id: 'U001', dept: 'Finance' },
@@ -546,25 +452,6 @@ const STAFF = [
 
 let failCount = 0;
 const MAX_FAILS = 5;
-
-function renderDemoAccounts() {
-  document.getElementById('demo-list').innerHTML = STAFF.map(a => `
-    <div class="demo-item" onclick="fillDemo('${a.email}','${a.password}')">
-      <div>
-        <div class="demo-email">${a.email}</div>
-        <div class="demo-dept">${a.dept} · ${a.password}</div>
-      </div>
-      <span class="demo-use">Utiliser</span>
-    </div>`).join('');
-}
-
-function fillDemo(email, pwd) {
-  document.getElementById('inp-email').value    = email;
-  document.getElementById('inp-password').value = pwd;
-  document.getElementById('inp-pays').value     = 'FR';
-  document.getElementById('inp-ip').value       = randomIP('192.168');
-  clearAlert();
-}
 
 function randomIP(prefix) {
   return `${prefix}.${Math.floor(Math.random()*254)+1}.${Math.floor(Math.random()*254)+1}`;
@@ -617,12 +504,10 @@ function togglePassword() {
 
 window.addEventListener('load', () => {
   document.getElementById('inp-ip').value = randomIP('192.168');
-  if (document.getElementById('demo-list')) renderDemoAccounts();
 });
 
 document.getElementById('login-form').addEventListener('submit', function(e) {
   e.preventDefault();
-  // Utilisateur visé par cet email (pour compter ses échecs)
   const saisi = document.getElementById('inp-email').value.trim().toLowerCase();
   const vise  = DB.utilisateurs.find(u => u.email.toLowerCase() === saisi);
 
@@ -638,7 +523,6 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
   const ua       = navigator.userAgent || 'Unknown';
   const now      = new Date().toISOString();
 
-  // Un compte suspendu ne peut pas se connecter
   const suspendu = DB.utilisateurs.find(u => u.email.toLowerCase() === email && u.statut === 'suspendu');
   if (suspendu) {
     showAlert('Compte suspendu. Contactez votre administrateur.', 'error');
@@ -651,7 +535,6 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
   setTimeout(() => {
     const staff      = STAFF.find(a => a.email === email && a.password === password);
     const isAdmin    = staff !== undefined;
-    // Comptes = utilisateurs enregistrés (ancien mot de passe de démo si aucun nouveau)
     const comptes    = DB.utilisateurs.map(u => {
       const demo = ACCOUNTS.find(a => a.id === u.id);
       return { id: u.id, email: u.email.toLowerCase(), password: u.mot_de_passe || (demo ? demo.password : '') };
@@ -661,7 +544,6 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     const succes     = isAdmin || account !== undefined;
 
     if (vise) {
-      // Les échecs sont gardés dans le compte, même après un rechargement
       vise.echecs = succes ? 0 : (vise.echecs || 0) + 1;
       if (vise.echecs >= MAX_FAILS) vise.statut = 'suspendu';
       localStorage.setItem('cyberdetect_utilisateurs', JSON.stringify(DB.utilisateurs));
@@ -716,7 +598,7 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
     } else {
       if (vise && vise.statut === 'suspendu') {
         showAlert('Compte suspendu après 5 tentatives échouées. Contactez votre administrateur.', 'error');
-        failCount = 0;   // l'admin peut se connecter sur la même page
+        failCount = 0;
       } else if (failCount >= MAX_FAILS) {
         showAlert(`Compte bloqué — ${MAX_FAILS} tentatives échouées. Incident enregistré.`, 'error');
       } else if (!userExists) {
@@ -724,7 +606,6 @@ document.getElementById('login-form').addEventListener('submit', function(e) {
       } else {
         showAlert(`Mot de passe incorrect. Tentative ${failCount}/${MAX_FAILS} enregistrée.`, 'error');
       }
-      /* Shake the right panel */
       const rp = document.querySelector('.right-panel');
       rp.style.animation = 'none';
       rp.offsetHeight;

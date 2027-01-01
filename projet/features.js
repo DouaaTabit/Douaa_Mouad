@@ -1,5 +1,4 @@
 'use strict';
-/* Format : 'texte français': ['anglais', 'arabe'] */
 const DICO = {
  'Tableau de bord':['Dashboard','لوحة القيادة'],'Dashboard':['Dashboard','لوحة القيادة'],'Connexions':['Logins','الاتصالات'],'Utilisateurs':['Users','المستخدمون'],'Règles':['Rules','القواعد'],'Règles de détection':['Detection rules','قواعد الكشف'],'Anomalies':['Anomalies','الحالات الشاذة'],'Analystes':['Analysts','المحللون'],'Analystes SOC':['SOC analysts','محللو مركز الأمن'],
  'Actualiser':['Refresh','تحديث'],'Déconnexion':['Log out','تسجيل الخروج'],'Lancer le scoring IA':['Run scoring','تشغيل التقييم'],'Recalculer scores':['Recalculate scores','إعادة الحساب'],'Nouvelle connexion':['New login','اتصال جديد'],'Nouvel utilisateur':['New user','مستخدم جديد'],'Nouvelle règle':['New rule','قاعدة جديدة'],'Anomalie manuelle':['Manual anomaly','حالة شاذة يدوية'],'Nouvel analyste':['New analyst','محلل جديد'],'Voir tout':['View all','عرض الكل'],'Enregistrer':['Save','حفظ'],'Annuler':['Cancel','إلغاء'],'Fermer':['Close','إغلاق'],'Supprimer':['Delete','حذف'],
@@ -56,6 +55,7 @@ const DICO = {
  'Pays à risque élevé':['High-risk country','بلد عالي الخطورة'],
  'géolocalisation':['geolocation','الموقع الجغرافي'],
  'Connexion depuis RU, CN, KP, IR, BY, SY':['Login from RU, CN, KP, IR, BY, SY','اتصال من RU, CN, KP, IR, BY, SY'],
+ 'Connexion depuis RU, CN, KP, IR, BY, SY, AF':['Login from RU, CN, KP, IR, BY, SY, AF','اتصال من RU, CN, KP, IR, BY, SY, AF'],
  'Connexion depuis RU, CN, KP, IR, BY':['Login from RU, CN, KP, IR, BY','اتصال من RU, CN, KP, IR, BY'],
  'Brute force (> # échecs)':['Brute force (> # failures)','هجوم التخمين (أكثر من # محاولات)'],
  'comportement':['behaviour','السلوك'],
@@ -148,17 +148,14 @@ const DICO = {
  'créé':['created','تم الإنشاء']
 };
 
-/* Traduction : français, anglais, arabe */
 const I18n = {
   lang: localStorage.getItem('cd_lang') || 'fr',
 
-  // Traduire un texte français dans la langue choisie
   t(fr) {
     if (this.lang === 'fr') return fr;
     const i = this.lang === 'en' ? 0 : 1;
     if (DICO[fr]) return DICO[fr][i];
 
-    // Texte avec des nombres : chercher avec # puis remettre les nombres
     const nombres = fr.match(/\d+/g) || [];
     const modele = DICO[fr.replace(/\d+/g, '#')];
     if (modele) {
@@ -167,7 +164,6 @@ const I18n = {
       return texte;
     }
 
-    // Texte avec un nom : "Modifier — X", "Bienvenue, X", "X créé"
     for (const debut of ['Modifier — ', 'Bienvenue, ']) {
       if (fr.startsWith(debut)) {
         const mot = debut.startsWith('Modifier') ? 'Modifier' : 'Bienvenue';
@@ -189,10 +185,9 @@ const I18n = {
     for (const element of elements) {
       if (element.tagName === 'SCRIPT' || element.tagName === 'STYLE') continue;
       for (const n of element.childNodes) {
-        if (n.nodeType !== 3) continue;                  // 3 = nœud texte
-        if (n._fr === undefined) n._fr = n.nodeValue;    // garder le texte français
+        if (n.nodeType !== 3) continue;
+        if (n._fr === undefined) n._fr = n.nodeValue;
         const key = n._fr.trim();
-        // Garder la valeur d'une option avant de traduire son texte
         if (element.tagName === 'OPTION' && !element.hasAttribute('value')) element.setAttribute('value', key);
         n.nodeValue = n._fr.replace(key, this.t(key));
       }
@@ -203,7 +198,6 @@ const I18n = {
       e.placeholder = this.t(e._fr);
     });
 
-    // Bulles d'aide (title)
     document.querySelectorAll('[title]').forEach(e => {
       if (e._titre === undefined) e._titre = e.title;
       e.title = this.t(e._titre);
@@ -211,7 +205,6 @@ const I18n = {
   }
 };
 
-/* Thème sombre / clair */
 const Theme = {
   apply(name) {
     localStorage.setItem('cd_theme', name);
@@ -223,14 +216,12 @@ const Theme = {
   }
 };
 
-/* Rôles : seul l'administrateur peut créer, modifier et supprimer */
 const Roles = {
   isAdmin() {
     const session = JSON.parse(localStorage.getItem('cyberdetect_last_login'));
     return session !== null && session.role === 'admin';
   },
 
-  // Remplacer une méthode par une version qui vérifie le rôle
   guard(objet, nom) {
     const original = objet[nom];
     objet[nom] = (id) => {
@@ -253,7 +244,6 @@ const Roles = {
   }
 };
 
-/* Graphiques (bibliothèque externe Chart.js) */
 class Charts {
   constructor() {
     this.items = {};
@@ -277,14 +267,12 @@ class Charts {
     });
   }
 
-  // Compter combien de fois chaque valeur apparaît
   count(values) {
     const total = {};
     for (const v of values) total[v] = (total[v] || 0) + 1;
     return total;
   }
 
-  // Nom de l'analyste d'une anomalie
   analystName(anomalie) {
     const analyste = DB.analystes.find(x => x.id === anomalie.analyste_id);
     return analyste ? analyste.nom : 'Non assigne';
@@ -294,7 +282,7 @@ class Charts {
     if (!window.Chart) return;
     const text = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim() || '#8fa5c0';
     const grid = 'rgba(255,255,255,0.05)';
-    const statusLabels = { ouverte: 'Ouverte', en_cours: 'En cours', fermee: 'Fermee' };
+    const statusLabels = { ouverte: 'Ouverte', en_cours: 'En cours', fermée: 'Fermée' };
 
     const rawData = {
       'ch-doughnut': this.count(DB.anomalies.map(a => statusLabels[a.statut] || a.statut)),
@@ -307,7 +295,7 @@ class Charts {
     this.specs.forEach(s => {
       const canvas = document.getElementById(s.id);
       if (!canvas) return;
-      if (this.items[s.id]) this.items[s.id].destroy();   // effacer l'ancien graphique
+      if (this.items[s.id]) this.items[s.id].destroy();
 
       const round   = s.type === 'doughnut' || s.type === 'pie';
       const isRadar = s.type === 'radar';
@@ -361,7 +349,6 @@ class Charts {
     });
   }
 }
-// Attendre que l'utilisateur arrête de taper avant de filtrer
 function debounce(fn, delay) {
   let timer;
   return () => {
@@ -373,7 +360,6 @@ function debounce(fn, delay) {
 document.addEventListener('DOMContentLoaded', () => {
   const dashboard = document.querySelector('.app-layout');
 
-  /* Only inject the language toolbar on the dashboard, not on login */
   if (dashboard) {
     const tools = document.createElement('div');
     tools.className = 'tools';
@@ -408,12 +394,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('filter-connexions').oninput  = debounce(() => Connexions.render(), 300);
     document.getElementById('filter-utilisateurs').oninput = debounce(() => Utilisateurs.render(), 300);
     document.getElementById('filter-anomalies').oninput   = debounce(() => Anomalies.render(), 300);
-    /* Re-render charts whenever a page is navigated to */
     const navigation = App.navigateTo;
     App.navigateTo = (page) => { navigation(page); charts.render(); };
   }
 
-  // Retraduire quand le contenu de la page change
   let attente = false;
   new MutationObserver(() => {
     if (attente) return;

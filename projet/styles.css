@@ -1,24 +1,16 @@
-/* =============================================
-   CYBERDETECT — Professional Dark UI
-   Enterprise Cybersecurity Dashboard
-   ============================================= */
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  /* Background */
   --bg-base:        #060a12;
   --bg-surface:     #0b1120;
   --bg-card:        #0f1729;
   --bg-card-hover:  #131e35;
   --bg-input:       #0b1120;
 
-  /* Borders */
   --border-subtle:  #1a2540;
   --border-default: #1e2d4a;
   --border-active:  #2563eb;
 
-  /* Brand — Blue */
   --blue-50:  #eff6ff;
   --blue-400: #60a5fa;
   --blue-500: #3b82f6;
@@ -26,7 +18,6 @@
   --blue-700: #1d4ed8;
   --blue-glow: rgba(37, 99, 235, 0.12);
 
-  /* Semantic */
   --red-400:    #f87171;
   --red-500:    #ef4444;
   --red-glow:   rgba(239, 68, 68, 0.10);
@@ -42,28 +33,23 @@
   --teal-400:   #2dd4bf;
   --teal-500:   #14b8a6;
 
-  /* Text */
   --text-primary:   #f1f5f9;
   --text-secondary: #94a3b8;
   --text-muted:     #475569;
   --text-disabled:  #334155;
 
-  /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Courier New', monospace;
 
-  /* Radius */
   --r-sm: 4px;
   --r-md: 6px;
   --r-lg: 8px;
   --r-xl: 12px;
 
-  /* Shadow */
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
   --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
   --shadow-lg: 0 8px 32px rgba(0,0,0,0.6);
 
-  /* Transition */
   --t: 150ms ease;
 }
 
@@ -80,17 +66,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Scrollbar */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 10px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--blue-600); }
 
-/* ===================== LAYOUT ===================== */
-
 .app-layout { display: flex; min-height: 100vh; }
 
-/* ---- SIDEBAR ---- */
 .sidebar {
   width: 220px;
   min-width: 220px;
@@ -219,7 +201,6 @@ body {
   50%       { box-shadow: 0 0 0 4px rgba(34,197,94,0.1); }
 }
 
-/* ---- MAIN ---- */
 .main-content {
   margin-left: 220px;
   flex: 1;
@@ -270,9 +251,6 @@ body {
 
 .page-content { padding: 24px; flex: 1; }
 
-/* ===================== COMPONENTS ===================== */
-
-/* ---- PAGE HEADER ---- */
 .page-header {
   display: flex;
   align-items: flex-start;
@@ -298,7 +276,6 @@ body {
 
 .page-header-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-/* ---- BUTTONS ---- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -341,7 +318,6 @@ body {
 .btn-sm { padding: 5px 10px; font-size: 11px; }
 .btn-icon { padding: 6px; }
 
-/* ---- KPI GRID ---- */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -405,7 +381,6 @@ body {
   height: 2px;
 }
 
-/* ---- CARDS ---- */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -435,7 +410,6 @@ body {
 
 .card-body { padding: 20px; }
 
-/* ---- GRID ---- */
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 .mb-12 { margin-bottom: 12px; }
@@ -445,7 +419,6 @@ body {
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }
 
-/* ---- TABLE ---- */
 .table-wrap { overflow-x: auto; }
 
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -480,7 +453,6 @@ tbody td {
 tbody td.td-primary { color: var(--text-primary); font-weight: 500; }
 tbody td.td-mono { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
 
-/* ---- BADGES ---- */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -504,7 +476,6 @@ tbody td.td-mono { font-family: var(--font-mono); font-size: 11px; color: var(--
 .b-teal   { background: rgba(20,184,166,0.12); color: #2dd4bf; border: 1px solid rgba(20,184,166,0.2); }
 .b-gray   { background: rgba(71,85,105,0.15);  color: #64748b; border: 1px solid rgba(71,85,105,0.2); }
 
-/* ---- SCORE BAR ---- */
 .score-bar-wrap { display: flex; align-items: center; gap: 8px; }
 .score-bar {
   flex: 1;
@@ -523,7 +494,6 @@ tbody td.td-mono { font-family: var(--font-mono); font-size: 11px; color: var(--
   text-align: right;
 }
 
-/* ---- FILTERS ---- */
 .filters-bar {
   display: flex;
   gap: 8px;
@@ -550,7 +520,6 @@ select.input { cursor: pointer; }
 .input-search { min-width: 220px; }
 .input-select { min-width: 150px; }
 
-/* ---- MODAL ---- */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -621,7 +590,6 @@ select.input { cursor: pointer; }
   gap: 8px;
 }
 
-/* ---- FORM ---- */
 .form-group { margin-bottom: 14px; }
 
 .form-label {
@@ -654,7 +622,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
 
-/* ---- TOAST ---- */
 .toast-container {
   position: fixed;
   bottom: 20px;
@@ -691,7 +658,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
 @keyframes toastOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(60px); opacity: 0; } }
 .toast.removing { animation: toastOut 0.25s ease forwards; }
 
-/* ---- CHART BARS ---- */
 .bar-chart {
   display: flex;
   align-items: flex-end;
@@ -724,7 +690,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
   white-space: nowrap;
 }
 
-/* ---- DETAIL VIEW ---- */
 .detail-row {
   display: flex;
   justify-content: space-between;
@@ -737,7 +702,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
 .detail-lbl { font-size: 11px; color: var(--text-muted); min-width: 130px; flex-shrink: 0; }
 .detail-val { font-size: 12px; color: var(--text-primary); text-align: right; word-break: break-all; }
 
-/* ---- SCORE CIRCLE ---- */
 .score-circle {
   display: inline-flex;
   align-items: center;
@@ -750,7 +714,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
   border: 1.5px solid currentColor;
 }
 
-/* ---- IP CHIP ---- */
 .ip-chip {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -761,7 +724,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
   border-radius: var(--r-sm);
 }
 
-/* ---- CONFIRM ---- */
 .confirm-box {
   background: rgba(239,68,68,0.06);
   border: 1px solid rgba(239,68,68,0.2);
@@ -773,7 +735,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
 .confirm-box p { color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
 .confirm-box strong { color: var(--red-400); }
 
-/* ---- CODE BLOCK ---- */
 .code-block {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -787,7 +748,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
 }
 .code-comment { color: var(--text-disabled); }
 
-/* ---- EMPTY STATE ---- */
 .empty-state {
   text-align: center;
   padding: 40px 20px;
@@ -796,15 +756,12 @@ textarea.form-control { resize: vertical; min-height: 72px; }
 .empty-state svg { width: 36px; height: 36px; margin: 0 auto 10px; display: block; opacity: 0.4; }
 .empty-state p { font-size: 13px; }
 
-/* ---- PAGE TRANSITION ---- */
 .page-view { display: none; }
 .page-view.active { display: block; animation: pgIn 0.2s ease; }
 @keyframes pgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-/* ---- DIVIDER ---- */
 .divider { height: 1px; background: var(--border-subtle); margin: 16px 0; }
 
-/* ---- RESPONSIVE ---- */
 @media (max-width: 768px) {
   .sidebar { width: 56px; min-width: 56px; }
   .logo-text, .logo-sub, .nav-item span:not(.nav-badge), .nav-section, .sidebar-footer span { display: none; }
@@ -813,9 +770,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
   .kpi-grid { grid-template-columns: 1fr 1fr; }
 }
 
-/* ===================== COLLAPSIBLE SIDEBAR ===================== */
-
-/* Collapsed state — toggled by JS adding .sidebar-collapsed to <body> */
 .sidebar-collapsed .sidebar {
   width: 56px;
   min-width: 56px;
@@ -825,7 +779,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
   margin-left: 56px;
 }
 
-/* Hide text labels when collapsed */
 .sidebar-collapsed .logo-text,
 .sidebar-collapsed .logo-sub,
 .sidebar-collapsed .nav-section,
@@ -837,7 +790,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
   pointer-events: none;
 }
 
-/* Center icons when collapsed */
 .sidebar-collapsed .nav-item {
   justify-content: center;
   padding: 9px 0;
@@ -848,12 +800,10 @@ textarea.form-control { resize: vertical; min-height: 72px; }
   padding: 0;
 }
 
-/* Hide badge when collapsed (space issue) */
 .sidebar-collapsed .nav-badge {
   display: none;
 }
 
-/* Tooltip on hover when collapsed */
 .sidebar-collapsed .nav-item {
   position: relative;
 }
@@ -883,7 +833,6 @@ textarea.form-control { resize: vertical; min-height: 72px; }
   opacity: 1;
 }
 
-/* Toggle button */
 .sidebar-toggle {
   position: absolute;
   top: 50%;
@@ -916,12 +865,10 @@ textarea.form-control { resize: vertical; min-height: 72px; }
   flex-shrink: 0;
 }
 
-/* Arrow rotates when collapsed */
 .sidebar-collapsed .sidebar-toggle svg {
   transform: rotate(180deg);
 }
 
-/* Smooth transition for the sidebar width */
 .sidebar,
 .main-content {
   transition: width 250ms ease, min-width 250ms ease, margin-left 250ms ease;

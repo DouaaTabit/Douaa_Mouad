@@ -1,12 +1,5 @@
-/* =============================================
-   CYBERDETECT — app.js
-   Anomaly Detection Platform
-   Professional Enterprise UI
-   ============================================= */
-
 'use strict';
 
-/* =================== GLOBAL STATE =================== */
 const DB = {
   utilisateurs: [],
   connexions:   [],
@@ -15,17 +8,14 @@ const DB = {
   analystes:    []
 };
 
-/* Store : lire et enregistrer les données dans localStorage */
 const Store = {
   KEYS: ['utilisateurs','connexions','regles','anomalies','analystes'],
 
-  // Remplacer les caractères dangereux (protection contre l'injection HTML)
   clean(v) {
     if (typeof v !== 'string') return v;
     return v.replaceAll('<', '‹').replaceAll('"', '”');
   },
 
-  // Charger : localStorage, sinon les données de démonstration
   load(defaults) {
     this.KEYS.forEach(k => {
       const raw = localStorage.getItem('cyberdetect_' + k);
@@ -44,7 +34,6 @@ const Store = {
   }
 };
 
-/* =================== CONSTANTS =================== */
 const PAYS_RISQUE  = ['RU', 'CN', 'KP', 'IR', 'BY', 'SY', 'AF'];
 const UA_SUSPECTS  = ['curl', 'wget', 'python', 'requests', 'httpx', 'go-http'];
 
@@ -55,7 +44,6 @@ const PAYS_NOMS = {
   JP: 'Japon', BR: 'Brésil', IN: 'Inde', AF: 'Afghanistan'
 };
 
-/* =================== AI SCORING ENGINE =================== */
 const ScoreEngine = {
 
   computeScore(connexion, utilisateur) {
@@ -92,7 +80,6 @@ const ScoreEngine = {
           }
           break;
         case 'R004': {
-          // Même utilisateur, autre pays, moins de 2 heures
           const t0 = new Date(connexion.timestamp).getTime();
           const proche = DB.connexions.find(c =>
             c.utilisateur_id === connexion.utilisateur_id &&
@@ -169,9 +156,6 @@ const ScoreEngine = {
   }
 };
 
-/* =================== HELPERS =================== */
-
-// Créer un nouvel identifiant : C013, U008, AN004...
 function generateId(prefix) {
   const tables = { C: 'connexions', U: 'utilisateurs', R: 'regles', A: 'anomalies', AN: 'analystes' };
   let max = 0;
@@ -184,14 +168,12 @@ function generateId(prefix) {
   return prefix + numero;
 }
 
-// Lire la valeur d'un champ ('' si le champ n'existe pas)
 function getValue(id) {
   const el = document.getElementById(id);
   if (el) return el.value;
   return '';
 }
 
-// Lire un champ numérique (nombre entier)
 function getNumber(id) {
   return Math.trunc(Number(getValue(id)));
 }
@@ -245,7 +227,6 @@ function getNomAnalyste(id) {
   return a ? a.nom : '—';
 }
 
-/* Les icônes des boutons Voir / Modifier / Supprimer */
 const ACTIONS = {
   openDetail: { titre: 'Voir', classe: 'btn-secondary',
     icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' },
@@ -255,13 +236,11 @@ const ACTIONS = {
     icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' },
 };
 
-// Construire un bouton d'action d'une ligne du tableau
 function boutonAction(module, action, id) {
   const a = ACTIONS[action];
   return `<button class="btn ${a.classe} btn-sm btn-icon" onclick="${module}.${action}('${id}')" title="${a.titre}">${a.icone}</button>`;
 }
 
-// Afficher les lignes "libellé : valeur" dans la fenêtre Détail
 function lignesDetail(lignes) {
   return lignes.map(ligne => `
     <div class="detail-row">
@@ -270,7 +249,6 @@ function lignesDetail(lignes) {
     </div>`).join('');
 }
 
-// Liste sans valeurs répétées, triée
 function sansDoublons(liste) {
   const resultat = [];
   liste.forEach(v => {
@@ -310,7 +288,6 @@ function confirmDelete(label, callback) {
   openModal('modal-delete');
 }
 
-/* =================== DEMO DATA =================== */
 const DEMO_DATA = {
   "utilisateurs": [
     { "id": "U001", "nom": "Alice Martin",  "email": "alice.martin@corp.fr",  "departement": "Finance",    "pays_habituel": "FR", "heure_habituelle_debut": 8, "heure_habituelle_fin": 18, "statut": "actif" },
@@ -337,7 +314,7 @@ const DEMO_DATA = {
   ],
   "regles": [
     { "id": "R001", "nom": "Connexion hors plage horaire",  "description": "Connexion hors de la plage habituelle de l'utilisateur",   "poids": 30, "active": true,  "type": "horaire" },
-    { "id": "R002", "nom": "Pays à risque élevé",           "description": "Connexion depuis RU, CN, KP, IR, BY, SY",                  "poids": 35, "active": true,  "type": "géolocalisation" },
+    { "id": "R002", "nom": "Pays à risque élevé",           "description": "Connexion depuis RU, CN, KP, IR, BY, SY, AF",                  "poids": 35, "active": true,  "type": "géolocalisation" },
     { "id": "R003", "nom": "Brute force (> 5 échecs)",      "description": "Plus de 5 tentatives d'authentification échouées",          "poids": 25, "active": true,  "type": "comportement" },
     { "id": "R004", "nom": "Impossible travel",             "description": "Deux connexions depuis pays différents en moins de 2h",     "poids": 40, "active": true,  "type": "géolocalisation" },
     { "id": "R005", "nom": "User agent suspect",            "description": "User agent non-navigateur (curl, wget, Python…)",           "poids": 15, "active": true,  "type": "comportement" },
@@ -357,17 +334,15 @@ const DEMO_DATA = {
   ]
 };
 
-/* =================== APP CORE =================== */
 const App = {
 
   currentPage: 'dashboard',
 
   init() {
     App.loadData();
-    if (!document.querySelector('.app-layout')) return; // page de connexion
+    if (!document.querySelector('.app-layout')) return;
     const session = JSON.parse(localStorage.getItem('cyberdetect_last_login'));
     if (!session || !session.succes) { location.href = 'login.html'; return; }
-    /* Restore sidebar collapsed state */
     if (localStorage.getItem('cd_sidebar') === '1') {
       document.body.classList.add('sidebar-collapsed');
       const btn = document.getElementById('sidebar-toggle');
@@ -496,7 +471,6 @@ const App = {
       DB.analystes.map(a => `<option value="${a.id}">${a.nom}</option>`).join('')
     );
 
-    // Filtre pays connexions
     const selFPays = document.getElementById('filter-connexions-pays');
     if (selFPays) {
       const pays = sansDoublons(DB.connexions.map(c => c.pays));
@@ -504,7 +478,6 @@ const App = {
       selFPays.innerHTML = `<option value="">Tous les pays</option>` +
         pays.map(p => `<option value="${p}" ${p === cur ? 'selected' : ''}>${PAYS_NOMS[p] || p}</option>`).join('');
     }
-    // Filtre département utilisateurs
     const selFDept = document.getElementById('filter-utilisateurs-dept');
     if (selFDept) {
       const depts = sansDoublons(DB.utilisateurs.map(u => u.departement));
@@ -515,7 +488,6 @@ const App = {
   }
 };
 
-/* =================== DASHBOARD =================== */
 const Dashboard = {
   render() {
     Dashboard.renderKPIs();
@@ -587,7 +559,6 @@ const Dashboard = {
     const container = document.getElementById('chart-heures');
     if (!container) return;
 
-    // Compter les connexions pour chacune des 24 heures
     const counts = [];
     for (let h = 0; h < 24; h++) counts.push(0);
     DB.connexions.forEach(c => { counts[new Date(c.timestamp).getHours()]++; });
@@ -723,7 +694,6 @@ const Dashboard = {
   }
 };
 
-/* =================== CONNEXIONS CRUD =================== */
 const Connexions = {
   render() {
     const tbody = document.getElementById('connexions-table');
@@ -818,7 +788,7 @@ const Connexions = {
 
     if (id) {
       const ancien = DB.connexions.find(c => c.id === id);
-      if (ancien) Object.assign(ancien, data);   // mettre à jour l'objet
+      if (ancien) Object.assign(ancien, data);
       showToast(`Connexion ${id} mise à jour`, 'success');
     } else {
       const newId = generateId('C');
@@ -874,7 +844,6 @@ const Connexions = {
   }
 };
 
-/* =================== UTILISATEURS CRUD =================== */
 const Utilisateurs = {
   render() {
     const tbody = document.getElementById('utilisateurs-table');
@@ -884,7 +853,7 @@ const Utilisateurs = {
     const dept    = getValue('filter-utilisateurs-dept');
     const statut  = getValue('filter-utilisateurs-statut');
 
-    let data = DB.utilisateurs.slice();   // copie du tableau
+    let data = DB.utilisateurs.slice();
     if (search) data = data.filter(u =>
       u.nom.toLowerCase().includes(search) || u.email.toLowerCase().includes(search) || u.id.toLowerCase().includes(search)
     );
@@ -932,7 +901,7 @@ const Utilisateurs = {
     document.getElementById('utilisateur-edit-id').value  = id;
     document.getElementById('utilisateur-nom').value      = u.nom;
     document.getElementById('utilisateur-email').value    = u.email;
-    document.getElementById('utilisateur-mdp').value      = '';   // vide = ne pas changer
+    document.getElementById('utilisateur-mdp').value      = '';
     document.getElementById('utilisateur-dept').value     = u.departement;
     document.getElementById('utilisateur-pays').value     = u.pays_habituel;
     document.getElementById('utilisateur-hdebut').value   = u.heure_habituelle_debut;
@@ -964,11 +933,11 @@ const Utilisateurs = {
       statut: document.getElementById('utilisateur-statut').value
     };
     if (mdp) data.mot_de_passe = mdp;
-    if (data.statut === 'actif') data.echecs = 0;   // réactivation : compteur à zéro
+    if (data.statut === 'actif') data.echecs = 0;
 
     if (id) {
       const ancien = DB.utilisateurs.find(u => u.id === id);
-      if (ancien) Object.assign(ancien, data);   // mettre à jour l'objet
+      if (ancien) Object.assign(ancien, data);
       showToast(`${nom} mis à jour`, 'success');
     } else {
       DB.utilisateurs.push({ id: generateId('U'), ...data });
@@ -988,7 +957,6 @@ const Utilisateurs = {
   }
 };
 
-/* =================== RÈGLES CRUD =================== */
 const Regles = {
   render() {
     const tbody = document.getElementById('regles-table');
@@ -1062,7 +1030,7 @@ const Regles = {
 
     if (id) {
       const ancien = DB.regles.find(r => r.id === id);
-      if (ancien) Object.assign(ancien, data);   // mettre à jour l'objet
+      if (ancien) Object.assign(ancien, data);
       showToast('Règle mise à jour', 'success');
     } else {
       DB.regles.push({ id: generateId('R'), ...data });
@@ -1082,7 +1050,6 @@ const Regles = {
   }
 };
 
-/* =================== ANOMALIES CRUD =================== */
 const Anomalies = {
   render() {
     const tbody = document.getElementById('anomalies-table');
@@ -1092,7 +1059,7 @@ const Anomalies = {
     const filterStatut = getValue('filter-anomalies-statut');
     const filterScore  = getValue('filter-anomalies-score');
 
-    let data = DB.anomalies.slice();   // copie du tableau
+    let data = DB.anomalies.slice();
     if (search)       data = data.filter(a =>
       getNomUtilisateur(a.utilisateur_id).toLowerCase().includes(search) || a.id.toLowerCase().includes(search)
     );
@@ -1171,7 +1138,7 @@ const Anomalies = {
 
     if (id) {
       const ancien = DB.anomalies.find(a => a.id === id);
-      if (ancien) Object.assign(ancien, data);   // mettre à jour l'objet
+      if (ancien) Object.assign(ancien, data);
       showToast(`Anomalie ${id} mise à jour`, 'success');
     } else {
       const connexion = DB.connexions.find(c => c.id === data.connexion_id);
@@ -1226,7 +1193,6 @@ const Anomalies = {
   }
 };
 
-/* =================== ANALYSTES CRUD =================== */
 const Analystes = {
   render() {
     const tbody = document.getElementById('analystes-table');
@@ -1299,7 +1265,7 @@ const Analystes = {
 
     if (id) {
       const ancien = DB.analystes.find(a => a.id === id);
-      if (ancien) Object.assign(ancien, data);   // anomalies_traitees ne change pas
+      if (ancien) Object.assign(ancien, data);
       showToast(`${nom} mis à jour`, 'success');
     } else {
       DB.analystes.push({
@@ -1324,7 +1290,6 @@ const Analystes = {
   }
 };
 
-/* =================== AUTH MODULE =================== */
 const Auth = {
   logout() {
     localStorage.removeItem('cyberdetect_last_login');
@@ -1332,10 +1297,8 @@ const Auth = {
   }
 };
 
-/* =================== CLOSE ON OVERLAY CLICK =================== */
 document.querySelectorAll('.modal-overlay').forEach(overlay => {
   overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
 });
 
-/* =================== BOOT =================== */
 document.addEventListener('DOMContentLoaded', () => App.init());
