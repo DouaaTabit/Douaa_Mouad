@@ -8,7 +8,143 @@ const DICO = {
  'Succès':['Success','نجاح'],'Échec':['Failure','فشل'],'Ouverte':['Open','مفتوحة'],'En cours':['In progress','قيد المعالجة'],'Fermée':['Closed','مغلقة'],'Actif':['Active','نشط'],'Suspendu':['Suspended','موقوف'],'Tous les pays':['All countries','كل البلدان'],'Tous statuts':['All statuses','كل الحالات'],'Tous les départements':['All departments','كل الأقسام'],
  'Connexion':['Sign in','تسجيل الدخول'],'Adresse email':['Email address','البريد الإلكتروني'],'Mot de passe':['Password','كلمة المرور'],'Se connecter':['Sign in','دخول'],'Pays de connexion':['Login country','بلد الاتصال'],'Adresse IP':['IP address','عنوان IP'],'Comptes de démonstration':['Demo accounts','حسابات تجريبية'],'Utiliser':['Use','استعمال'],
  'Rechercher utilisateur, IP, pays…':['Search user, IP, country…','ابحث عن مستخدم أو IP أو بلد…'],'Rechercher nom, email…':['Search name, email…','ابحث بالاسم أو البريد…'],'Rechercher utilisateur, ID…':['Search user, ID…','ابحث عن مستخدم أو معرف…'],
- 'Anomalies par statut':['Anomalies by status','الحالات حسب الوضع'],'Connexions par jour':['Logins per day','الاتصالات اليومية'],'Règles déclenchées':['Triggered rules','القواعد المفعلة'],'Succès / échecs':['Success / failure','نجاح / فشل']
+ 'Anomalies par statut':['Anomalies by status','الحالات حسب الوضع'],'Connexions par jour':['Logins per day','الاتصالات اليومية'],'Règles déclenchées':['Triggered rules','القواعد المفعلة'],'Succès / échecs':['Success / failure','نجاح / فشل'],
+ 'Anomalies par analyste':['Anomalies by analyst','الحالات حسب المحلل'],
+ 'Overview':['Overview','نظرة عامة'],
+ 'Entities':['Entities','الكيانات'],
+ 'Anomaly Platform':['Anomaly Platform','منصة كشف الشذوذ'],
+ 'SOC opérationnel':['SOC operational','مركز الأمن يعمل'],
+ 'Supervision des connexions — Scoring IA en temps réel':['Login monitoring — Real-time AI scoring','مراقبة الاتصالات — تقييم فوري بالذكاء الاصطناعي'],
+ 'logs analysés':['logs analysed','سجلات محللة'],
+ 'score IA ≥ #':['AI score ≥ #','درجة الخطر ≥ #'],
+ 'en attente analyste':['awaiting an analyst','في انتظار المحلل'],
+ 'sur # (IA)':['out of # (AI)','من أصل # (ذكاء اصطناعي)'],
+ 'comptes surveillés':['monitored accounts','حسابات مراقبة'],
+ 'sur # règles':['out of # rules','من أصل # قواعد'],
+ 'Hors plage (#h–#h)':['Off hours (#h–#h)','خارج الأوقات (#–#)'],
+ 'Horaire normal':['Normal hours','ساعات عادية'],
+ 'France':['France','فرنسا'],
+ 'Chine':['China','الصين'],
+ 'Russie':['Russia','روسيا'],
+ 'USA':['USA','الولايات المتحدة'],
+ 'Iran':['Iran','إيران'],
+ 'Corée du Nord':['North Korea','كوريا الشمالية'],
+ '[RISQUE]':['[RISK]','[خطر]'],
+ 'Score':['Score','الدرجة'],
+ 'RH':['HR','الموارد البشرية'],
+ 'Direction':['Management','الإدارة'],
+ 'Finance':['Finance','المالية'],
+ 'Commercial':['Sales','المبيعات'],
+ 'Non défini':['Not set','غير محدد'],
+ 'Connexions suspectes — Score IA ≥ #':['Suspicious logins — AI score ≥ #','اتصالات مشبوهة — درجة الخطر ≥ #'],
+ 'Logs d\'authentification — CRUD complet':['Authentication logs — Full CRUD','سجلات الدخول — إدارة كاملة'],
+ 'Profils comportementaux et gestion des comptes':['Behaviour profiles and account management','ملفات السلوك وإدارة الحسابات'],
+ 'Modèles du moteur de scoring IA — pondérations configurables':['AI scoring models — configurable weights','نماذج التقييم — أوزان قابلة للضبط'],
+ 'Alertes générées par l\'IA — Workflow analyste SOC':['AI-generated alerts — SOC analyst workflow','تنبيهات الذكاء الاصطناعي — عمل المحلل'],
+ 'Équipe de réponse aux incidents':['Incident response team','فريق الاستجابة للحوادث'],
+ 'Email':['Email','البريد الإلكتروني'],
+ 'Type':['Type','النوع'],
+ 'Description':['Description','الوصف'],
+ 'Active':['Active','مفعلة'],
+ 'Oui':['Yes','نعم'],
+ 'Non':['No','لا'],
+ 'Connexion hors plage horaire':['Off-hours login','اتصال خارج أوقات العمل'],
+ 'horaire':['time','التوقيت'],
+ 'Connexion hors de la plage habituelle de l\'utilisateur':['Login outside the user\'s usual hours','اتصال خارج الساعات المعتادة للمستخدم'],
+ 'Connexion entre #h et #h (heure locale)':['Login between #h and #h (local time)','اتصال بين # و# (التوقيت المحلي)'],
+ 'Pays à risque élevé':['High-risk country','بلد عالي الخطورة'],
+ 'géolocalisation':['geolocation','الموقع الجغرافي'],
+ 'Connexion depuis RU, CN, KP, IR, BY, SY':['Login from RU, CN, KP, IR, BY, SY','اتصال من RU, CN, KP, IR, BY, SY'],
+ 'Connexion depuis RU, CN, KP, IR, BY':['Login from RU, CN, KP, IR, BY','اتصال من RU, CN, KP, IR, BY'],
+ 'Brute force (> # échecs)':['Brute force (> # failures)','هجوم التخمين (أكثر من # محاولات)'],
+ 'comportement':['behaviour','السلوك'],
+ 'Plus de # tentatives d\'authentification échouées':['More than # failed login attempts','أكثر من # محاولات دخول فاشلة'],
+ 'Impossible travel':['Impossible travel','تنقل مستحيل'],
+ 'Deux connexions depuis pays différents en moins de #h':['Two logins from different countries in under #h','اتصالان من بلدين مختلفين في أقل من # ساعات'],
+ 'Deux connexions depuis pays différents en < #h':['Two logins from different countries in < #h','اتصالان من بلدين مختلفين في أقل من # ساعات'],
+ 'User agent suspect':['Suspicious user agent','متصفح مشبوه'],
+ 'User agent non-navigateur (curl, wget, Python…)':['Non-browser user agent (curl, wget, Python…)','أداة ليست متصفحا (curl, wget, Python…)'],
+ 'User agent non-navigateur (curl, wget, Python)':['Non-browser user agent (curl, wget, Python)','أداة ليست متصفحا (curl, wget, Python)'],
+ 'Session très courte (‹ # min)':['Very short session (‹ # min)','جلسة قصيرة جدا (أقل من # دقائق)'],
+ 'Accès et déconnexion quasi-immédiate après succès':['Almost immediate logout after success','خروج شبه فوري بعد الدخول'],
+ 'Accès et déconnexion quasi-immédiate':['Almost immediate logout','خروج شبه فوري'],
+ 'Tout risque':['All risk levels','كل مستويات الخطر'],
+ 'Critique ≥ #':['Critical ≥ #','حرج ≥ #'],
+ 'Élevé #–#':['High #–#','مرتفع #–#'],
+ 'Moyen #–#':['Medium #–#','متوسط #–#'],
+ 'Anomalies traitées':['Handled anomalies','الحالات المعالجة'],
+ 'senior':['senior','خبير'],
+ 'confirmé':['intermediate','متمرس'],
+ 'junior':['junior','مبتدئ'],
+ 'Senior':['Senior','خبير'],
+ 'Confirmé':['Intermediate','متمرس'],
+ 'Junior':['Junior','مبتدئ'],
+ 'Threat Hunting':['Threat Hunting','تعقب التهديدات'],
+ 'Réponse à incident':['Incident response','الاستجابة للحوادث'],
+ 'Pays (code ISO)':['Country (ISO code)','البلد (رمز ISO)'],
+ 'Tentatives échouées':['Failed attempts','المحاولات الفاشلة'],
+ 'Durée session (min)':['Session length (min)','مدة الجلسة (دقيقة)'],
+ 'User Agent':['User Agent','المتصفح'],
+ 'Nom complet':['Full name','الاسم الكامل'],
+ 'Heure début':['Start hour','ساعة البداية'],
+ 'Heure fin':['End hour','ساعة النهاية'],
+ 'Nom de la règle':['Rule name','اسم القاعدة'],
+ 'Horaire':['Time','التوقيت'],
+ 'Géolocalisation':['Geolocation','الموقع الجغرافي'],
+ 'Comportement':['Behaviour','السلوك'],
+ 'Poids (#–#)':['Weight (#–#)','الوزن (#–#)'],
+ 'Anomalie':['Anomaly','حالة شاذة'],
+ 'Analyste assigné':['Assigned analyst','المحلل المكلف'],
+ '— Aucun —':['— None —','— لا أحد —'],
+ 'Commentaire':['Comment','تعليق'],
+ 'Détail':['Details','التفاصيل'],
+ 'Confirmer la suppression':['Confirm deletion','تأكيد الحذف'],
+ 'Vous êtes sur le point de supprimer':['You are about to delete','أنت على وشك حذف'],
+ 'Cette action est irréversible.':['This action cannot be undone.','لا يمكن التراجع عن هذا الإجراء.'],
+ 'Réduire le menu':['Collapse menu','طي القائمة'],
+ '#h : # connexion(s)':['#h: # login(s)','الساعة #: # اتصال'],
+ 'Pays à risque':['Risky country','بلد خطر'],
+ 'Voir':['View','عرض'],
+ 'Modifier':['Edit','تعديل'],
+ 'Succes / echecs':['Success / failure','نجاح / فشل'],
+ 'Regles declenchees':['Triggered rules','القواعد المفعلة'],
+ 'Succes':['Success','نجاح'],
+ 'Echec':['Failure','فشل'],
+ 'Fermee':['Closed','مغلقة'],
+ 'Non assigne':['Unassigned','غير مكلف'],
+ 'Authentification réussie':['Signed in successfully','تم تسجيل الدخول'],
+ 'Chargement du tableau de bord…':['Loading the dashboard…','جار تحميل لوحة القيادة…'],
+ 'Vérification…':['Checking…','جار التحقق…'],
+ 'Bienvenue':['Welcome','مرحبا'],
+ 'Compte bloqué après # tentatives. Contactez votre administrateur SOC.':['Account locked after # attempts. Contact your SOC administrator.','تم قفل الحساب بعد # محاولات. اتصل بمسؤول المركز.'],
+ 'Compte bloqué — # tentatives échouées. Incident enregistré.':['Account locked — # failed attempts. Incident recorded.','تم قفل الحساب — # محاولات فاشلة. تم تسجيل الحادث.'],
+ 'Compte suspendu. Contactez votre administrateur.':['Account suspended. Contact your administrator.','الحساب موقوف. اتصل بالمسؤول.'],
+ 'Adresse email introuvable dans le système.':['Email address not found.','البريد الإلكتروني غير موجود.'],
+ 'Mot de passe incorrect. Tentative #/# enregistrée.':['Wrong password. Attempt #/# recorded.','كلمة المرور خاطئة. المحاولة #/# مسجلة.'],
+ 'Scoring IA terminé — # nouvelles anomalies, # mises à jour':['AI scoring done — # new anomalies, # updated','انتهى التقييم — # حالات جديدة، # محدثة'],
+ 'Données actualisées':['Data refreshed','تم تحديث البيانات'],
+ 'Accès réservé à l’administrateur':['Administrator only','للمسؤول فقط'],
+ 'Utilisateur, pays et IP sont requis':['User, country and IP are required','المستخدم والبلد وعنوان IP مطلوبة'],
+ 'Nom et email requis':['Name and email are required','الاسم والبريد مطلوبان'],
+ 'Mot de passe requis':['Password is required','كلمة المرور مطلوبة'],
+ 'Mot de passe : les caractères < et " sont interdits':['Password: the characters < and " are not allowed','كلمة المرور: الرمزان < و " ممنوعان'],
+ 'Cet email est déjà utilisé':['This email is already used','هذا البريد مستعمل'],
+ 'Le nom de la règle est requis':['The rule name is required','اسم القاعدة مطلوب'],
+ 'Connexion C# mise à jour':['Login C# updated','تم تحديث الاتصال C#'],
+ 'Connexion C# créée':['Login C# created','تم إنشاء الاتصال C#'],
+ 'Connexion C# supprimée':['Login C# deleted','تم حذف الاتصال C#'],
+ 'Connexion — C#':['Login — C#','الاتصال — C#'],
+ 'Anomalie A# mise à jour':['Anomaly A# updated','تم تحديث الحالة A#'],
+ 'Anomalie créée':['Anomaly created','تم إنشاء الحالة'],
+ 'Anomalie supprimée':['Anomaly deleted','تم حذف الحالة'],
+ 'Anomalie — A#':['Anomaly — A#','الحالة — A#'],
+ 'Règle mise à jour':['Rule updated','تم تحديث القاعدة'],
+ 'Règle créée':['Rule created','تم إنشاء القاعدة'],
+ 'Règle supprimée':['Rule deleted','تم حذف القاعدة'],
+ 'Utilisateur supprimé':['User deleted','تم حذف المستخدم'],
+ 'Analyste supprimé':['Analyst deleted','تم حذف المحلل'],
+ 'mis à jour':['updated','تم التحديث'],
+ 'créé':['created','تم الإنشاء']
 };
 
 /* Traduction : français, anglais, arabe */
@@ -17,9 +153,30 @@ const I18n = {
 
   // Traduire un texte français dans la langue choisie
   t(fr) {
-    if (this.lang === 'fr' || !DICO[fr]) return fr;
+    if (this.lang === 'fr') return fr;
     const i = this.lang === 'en' ? 0 : 1;
-    return DICO[fr][i] || fr;
+    if (DICO[fr]) return DICO[fr][i];
+
+    // Texte avec des nombres : chercher avec # puis remettre les nombres
+    const nombres = fr.match(/\d+/g) || [];
+    const modele = DICO[fr.replace(/\d+/g, '#')];
+    if (modele) {
+      let texte = modele[i];
+      nombres.forEach(n => { texte = texte.replace('#', n); });
+      return texte;
+    }
+
+    // Texte avec un nom : "Modifier — X", "Bienvenue, X", "X créé"
+    for (const debut of ['Modifier — ', 'Bienvenue, ']) {
+      if (fr.startsWith(debut)) {
+        const mot = debut.startsWith('Modifier') ? 'Modifier' : 'Bienvenue';
+        return debut.replace(mot, DICO[mot][i]) + fr.slice(debut.length);
+      }
+    }
+    for (const fin of ['mis à jour', 'créé']) {
+      if (fr.endsWith(' ' + fin)) return fr.replace(fin, DICO[fin][i]);
+    }
+    return fr;
   },
 
   apply() {
@@ -34,13 +191,21 @@ const I18n = {
         if (n.nodeType !== 3) continue;                  // 3 = nœud texte
         if (n._fr === undefined) n._fr = n.nodeValue;    // garder le texte français
         const key = n._fr.trim();
-        if (DICO[key]) n.nodeValue = n._fr.replace(key, this.t(key));
+        // Garder la valeur d'une option avant de traduire son texte
+        if (element.tagName === 'OPTION' && !element.hasAttribute('value')) element.setAttribute('value', key);
+        n.nodeValue = n._fr.replace(key, this.t(key));
       }
     }
 
     document.querySelectorAll('[placeholder]').forEach(e => {
       if (e._fr === undefined) e._fr = e.placeholder;
       e.placeholder = this.t(e._fr);
+    });
+
+    // Bulles d'aide (title)
+    document.querySelectorAll('[title]').forEach(e => {
+      if (e._titre === undefined) e._titre = e.title;
+      e.title = this.t(e._titre);
     });
   }
 };
@@ -169,9 +334,9 @@ class Charts {
       this.items[s.id] = new Chart(canvas, {
         type: s.type,
         data: {
-          labels: Object.keys(rawData[s.id]),
+          labels: Object.keys(rawData[s.id]).map(k => I18n.t(k)),
           datasets: [{
-            label: s.title,
+            label: I18n.t(s.title),
             data: Object.values(rawData[s.id]),
             backgroundColor: bgColor,
             borderColor: bdColor,
