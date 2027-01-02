@@ -94,7 +94,6 @@ Les comptes employés de démonstration peuvent aussi se connecter en lecture se
 Les poids sont modifiables dans la page **Règles**. Le score est plafonné à 100.  
 Seuils : ≥ 20 → anomalie créée ; ≥ 50 → connexion marquée suspecte.
 
-> Le calcul repose sur des règles configurables, pas sur un modèle IA au sens strict ; l'interface utilise ce terme de façon conventionnelle.
 
 ---
 
