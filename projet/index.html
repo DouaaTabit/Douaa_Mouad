@@ -200,6 +200,23 @@
           </div>
         </div>
 
+        <!-- Filtres dynamiques Dashboard -->
+        <div class="filters-bar" style="margin-bottom:16px">
+          <select class="input input-select" id="filter-dash-periode" onchange="Dashboard._periode=this.value;Dashboard.render()">
+            <option value="all">Toute la période</option>
+            <option value="jour">Aujourd'hui</option>
+            <option value="semaine">7 derniers jours</option>
+            <option value="mois">30 derniers jours</option>
+            <option value="annee">12 derniers mois</option>
+          </select>
+          <select class="input input-select" id="filter-dash-categorie" onchange="Dashboard._categorie=this.value;Dashboard.render()">
+            <option value="all">Toutes catégories</option>
+            <option value="suspect">Suspectes (score ≥ 50)</option>
+            <option value="echoue">Échecs uniquement</option>
+            <option value="succes">Succès uniquement</option>
+          </select>
+        </div>
+
         <div class="kpi-grid" id="kpi-grid"></div>
 
         <div class="grid-2 mb-12">
@@ -279,6 +296,9 @@
             <p>Logs d'authentification — CRUD complet</p>
           </div>
           <div class="page-header-right">
+            <button class="btn btn-secondary btn-sm" onclick="Connexions.exportCSVAll()">
+              <svg><use href="#ic-chart"/></svg>Export CSV
+            </button>
             <button class="btn btn-primary" onclick="Connexions.openCreate()">
               <svg><use href="#ic-plus"/></svg>Nouvelle connexion
             </button>
@@ -304,6 +324,7 @@
               <tbody id="connexions-table"></tbody>
             </table>
           </div>
+          <div class="pagination-bar" id="pagination-connexions"></div>
         </div>
       </div>
 
@@ -314,6 +335,9 @@
             <p>Profils comportementaux et gestion des comptes</p>
           </div>
           <div class="page-header-right">
+            <button class="btn btn-secondary btn-sm" onclick="Utilisateurs.exportCSVAll()">
+              <svg><use href="#ic-chart"/></svg>Export CSV
+            </button>
             <button class="btn btn-primary" onclick="Utilisateurs.openCreate()">
               <svg><use href="#ic-plus"/></svg>Nouvel utilisateur
             </button>
@@ -339,6 +363,7 @@
               <tbody id="utilisateurs-table"></tbody>
             </table>
           </div>
+          <div class="pagination-bar" id="pagination-utilisateurs"></div>
         </div>
       </div>
 
@@ -349,6 +374,9 @@
             <p>Modèles du moteur de scoring IA — pondérations configurables</p>
           </div>
           <div class="page-header-right">
+            <button class="btn btn-secondary btn-sm" onclick="Regles.exportCSVAll()">
+              <svg><use href="#ic-chart"/></svg>Export CSV
+            </button>
             <button class="btn btn-primary" onclick="Regles.openCreate()">
               <svg><use href="#ic-plus"/></svg>Nouvelle règle
             </button>
@@ -363,6 +391,7 @@
               <tbody id="regles-table"></tbody>
             </table>
           </div>
+          <div class="pagination-bar" id="pagination-regles"></div>
         </div>
       </div>
 
@@ -373,6 +402,9 @@
             <p>Alertes générées par l'IA — Workflow analyste SOC</p>
           </div>
           <div class="page-header-right">
+            <button class="btn btn-secondary btn-sm" onclick="Anomalies.exportCSVAll()">
+              <svg><use href="#ic-chart"/></svg>Export CSV
+            </button>
             <button class="btn btn-secondary" onclick="Anomalies.openCreate()">
               <svg><use href="#ic-plus"/></svg>Anomalie manuelle
             </button>
@@ -405,6 +437,7 @@
               <tbody id="anomalies-table"></tbody>
             </table>
           </div>
+          <div class="pagination-bar" id="pagination-anomalies"></div>
         </div>
       </div>
 
@@ -415,6 +448,9 @@
             <p>Équipe de réponse aux incidents</p>
           </div>
           <div class="page-header-right">
+            <button class="btn btn-secondary btn-sm" onclick="Analystes.exportCSVAll()">
+              <svg><use href="#ic-chart"/></svg>Export CSV
+            </button>
             <button class="btn btn-primary" onclick="Analystes.openCreate()">
               <svg><use href="#ic-plus"/></svg>Nouvel analyste
             </button>
@@ -429,6 +465,7 @@
               <tbody id="analystes-table"></tbody>
             </table>
           </div>
+          <div class="pagination-bar" id="pagination-analystes"></div>
         </div>
       </div>
 

@@ -1,5 +1,17 @@
 'use strict';
 
+/* ─── Chargement asynchrone des données démo ─────────────────────────── */
+async function loadDemoData() {
+  try {
+    const response = await fetch('data/demo-data.json');
+    if (!response.ok) throw new Error('Fichier demo-data.json introuvable');
+    return await response.json();
+  } catch (err) {
+    console.warn('fetch demo-data.json échoué, utilisation des données intégrées :', err.message);
+    return null;
+  }
+}
+
 const DB = {
   utilisateurs: [],
   connexions:   [],
@@ -260,6 +272,145 @@ function sansDoublons(liste) {
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
+/* ─── Pagination ─────────────────────────────────────────────────────── */
+const Pagination = {
+  state: {
+    connexions:   { page: 1, perPage: 10 },
+    utilisateurs: { page: 1, perPage: 10 },
+    regles:       { page: 1, perPage: 10 },
+    anomalies:    { page: 1, perPage: 10 },
+    analystes:    { page: 1, perPage: 10 }
+  },
+
+  paginate(key, data) {
+    const s     = this.state[key];
+    const total = data.length;
+    const pages = Math.max(1, Math.ceil(total / s.perPage));
+    if (s.page > pages) s.page = pages;
+    const debut = (s.page - 1) * s.perPage;
+    return { items: data.slice(debut, debut + s.perPage), page: s.page, pages, total };
+  },
+
+  render(key, total, pages, renderFn) {
+    const s   = this.state[key];
+    const bar = document.getElementById(`pagination-${key}`);
+    if (!bar) return;
+    const debut = (s.page - 1) * s.perPage + 1;
+    const fin   = Math.min(s.page * s.perPage, total);
+
+    bar.innerHTML = `
+      <div class="pag-info">${debut}–${fin} sur ${total}</div>
+      <div class="pag-controls">
+        <select class="pag-select" onchange="Pagination.setPerPage('${key}', this.value)">
+          ${[10, 25, 50].map(n => `<option value="${n}" ${n === s.perPage ? 'selected' : ''}>${n}/page</option>`).join('')}
+        </select>
+        <button class="pag-btn" onclick="Pagination.goTo('${key}', 1, arguments[0])" ${s.page <= 1 ? 'disabled' : ''}>«</button>
+        <button class="pag-btn" onclick="Pagination.goTo('${key}', ${s.page - 1}, arguments[0])" ${s.page <= 1 ? 'disabled' : ''}>‹</button>
+        <span class="pag-page">${s.page} / ${pages}</span>
+        <button class="pag-btn" onclick="Pagination.goTo('${key}', ${s.page + 1}, arguments[0])" ${s.page >= pages ? 'disabled' : ''}>›</button>
+        <button class="pag-btn" onclick="Pagination.goTo('${key}', ${pages}, arguments[0])" ${s.page >= pages ? 'disabled' : ''}>»</button>
+      </div>`;
+  },
+
+  goTo(key, page, evt) {
+    if (evt) evt.stopPropagation();
+    this.state[key].page = page;
+    const map = { connexions: Connexions, utilisateurs: Utilisateurs, regles: Regles, anomalies: Anomalies, analystes: Analystes };
+    map[key].render();
+  },
+
+  setPerPage(key, val) {
+    this.state[key].perPage = Number(val);
+    this.state[key].page    = 1;
+    const map = { connexions: Connexions, utilisateurs: Utilisateurs, regles: Regles, anomalies: Anomalies, analystes: Analystes };
+    map[key].render();
+  }
+};
+
+/* ─── Tri par colonnes ───────────────────────────────────────────────── */
+const Sort = {
+  state: {},
+
+  toggle(key, col) {
+    if (!this.state[key] || this.state[key].col !== col) {
+      this.state[key] = { col, dir: 'asc' };
+    } else {
+      this.state[key].dir = this.state[key].dir === 'asc' ? 'desc' : 'asc';
+    }
+    const map = { connexions: Connexions, utilisateurs: Utilisateurs, regles: Regles, anomalies: Anomalies, analystes: Analystes };
+    map[key].render();
+  },
+
+  apply(key, data) {
+    const s = this.state[key];
+    if (!s) return data;
+    return [...data].sort((a, b) => {
+      let va = a[s.col], vb = b[s.col];
+      if (typeof va === 'string') va = va.toLowerCase();
+      if (typeof vb === 'string') vb = vb.toLowerCase();
+      if (va < vb) return s.dir === 'asc' ? -1 : 1;
+      if (va > vb) return s.dir === 'asc' ?  1 : -1;
+      return 0;
+    });
+  },
+
+  icon(key, col) {
+    const s = this.state[key];
+    if (!s || s.col !== col) return '<span class="sort-icon">⇅</span>';
+    return s.dir === 'asc' ? '<span class="sort-icon asc">↑</span>' : '<span class="sort-icon desc">↓</span>';
+  },
+
+  th(key, col, label) {
+    return `<th class="sortable" onclick="Sort.toggle('${key}','${col}')">${label} ${this.icon(key, col)}</th>`;
+  }
+};
+
+/* ─── Export CSV ─────────────────────────────────────────────────────── */
+function exportCSV(headers, rows, filename) {
+  try {
+    const bom  = '\uFEFF';
+    const head = headers.join(';');
+    const body = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
+    const blob = new Blob([bom + head + '\n' + body], { type: 'text/csv;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Export CSV téléchargé', 'success');
+  } catch (err) {
+    showToast('Erreur export CSV : ' + err.message, 'error');
+  }
+}
+
+/* ─── Export PDF (impression navigateur) ────────────────────────────── */
+function exportPDF(titre, contenuHTML) {
+  try {
+    const win = window.open('', '_blank');
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+      <title>${titre}</title>
+      <style>
+        body { font-family: Arial, sans-serif; font-size: 12px; color: #111; margin: 20px; }
+        h2   { color: #0d1f35; border-bottom: 2px solid #00bfb3; padding-bottom: 6px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+        th { background: #0d1f35; color: #fff; }
+        tr:nth-child(even) { background: #f5f8fc; }
+        .badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        @media print { button { display: none; } }
+      </style>
+    </head><body>
+      <h2>${titre}</h2>
+      <p style="color:#666;font-size:11px">Généré le ${new Date().toLocaleString('fr-FR')}</p>
+      ${contenuHTML}
+      <br><button onclick="window.print()" style="padding:8px 16px;background:#00bfb3;border:none;border-radius:4px;cursor:pointer;font-size:13px">🖨 Imprimer / Enregistrer PDF</button>
+    </body></html>`);
+    win.document.close();
+  } catch (err) {
+    showToast('Erreur export PDF : ' + err.message, 'error');
+  }
+}
+
 const SVG_ICONS = {
   success: `<svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
   error:   `<svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
@@ -338,8 +489,8 @@ const App = {
 
   currentPage: 'dashboard',
 
-  init() {
-    App.loadData();
+  async init() {
+    await App.loadData();
     if (!document.querySelector('.app-layout')) return;
     const session = JSON.parse(localStorage.getItem('cyberdetect_last_login'));
     if (!session || !session.succes) { location.href = 'login.html'; return; }
@@ -354,7 +505,15 @@ const App = {
     App.refreshAllViews();
   },
 
-  loadData() { Store.load(DEMO_DATA); },
+  async loadData() {
+    try {
+      const fetched = await loadDemoData();
+      Store.load(fetched || DEMO_DATA);
+    } catch (err) {
+      console.error('Erreur chargement données :', err);
+      Store.load(DEMO_DATA);
+    }
+  },
 
   renderSessionBanner() {
     const session = localStorage.getItem('cyberdetect_last_login');
@@ -413,8 +572,8 @@ const App = {
     document.getElementById('topbar-title').textContent = titles[page] || page;
   },
 
-  refreshData() {
-    App.loadData();
+  async refreshData() {
+    await App.loadData();
     App.refreshAllViews();
     showToast('Données actualisées', 'info');
   },
@@ -489,6 +648,27 @@ const App = {
 };
 
 const Dashboard = {
+  _periode: 'all',
+  _categorie: 'all',
+
+  filteredConnexions() {
+    const p = this._periode;
+    const c = this._categorie;
+    const now = new Date();
+    let data = DB.connexions.slice();
+
+    if (p !== 'all') {
+      const limites = { jour: 1, semaine: 7, mois: 30, annee: 365 };
+      const jours = limites[p] || 9999;
+      const limite = new Date(now.getTime() - jours * 86400000);
+      data = data.filter(cx => new Date(cx.timestamp) >= limite);
+    }
+    if (c === 'suspect')  data = data.filter(cx => ScoreEngine.getScore(cx) >= 50);
+    if (c === 'echoue')   data = data.filter(cx => cx.succes === false);
+    if (c === 'succes')   data = data.filter(cx => cx.succes === true);
+    return data;
+  },
+
   render() {
     Dashboard.renderKPIs();
     Dashboard.renderChartHeures();
@@ -559,9 +739,10 @@ const Dashboard = {
     const container = document.getElementById('chart-heures');
     if (!container) return;
 
+    const connexions = Dashboard.filteredConnexions();
     const counts = [];
     for (let h = 0; h < 24; h++) counts.push(0);
-    DB.connexions.forEach(c => { counts[new Date(c.timestamp).getHours()]++; });
+    connexions.forEach(c => { counts[new Date(c.timestamp).getHours()]++; });
     const max = counts.reduce((m, n) => n > m ? n : m, 1);
 
     container.innerHTML = counts.map((count, h) => {
@@ -580,8 +761,9 @@ const Dashboard = {
     const container = document.getElementById('chart-pays');
     if (!container) return;
 
+    const connexions = Dashboard.filteredConnexions();
     const counts = {};
-    DB.connexions.forEach(c => { counts[c.pays] = (counts[c.pays] || 0) + 1; });
+    connexions.forEach(c => { counts[c.pays] = (counts[c.pays] || 0) + 1; });
     const sorted = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
     const max = sorted.length ? counts[sorted[0]] : 1;
 
@@ -712,14 +894,34 @@ const Connexions = {
     if (filterPays)   data = data.filter(c => c.pays === filterPays);
     if (filterSucces !== '')
       data = data.filter(c => String(c.succes) === filterSucces);
-    data.sort((a, b) => b._score - a._score);
 
-    if (!data.length) {
+    data = Sort.apply('connexions', data);
+    if (!Sort.state.connexions) data.sort((a, b) => b._score - a._score);
+
+    const { items, page, pages, total } = Pagination.paginate('connexions', data);
+    Pagination.render('connexions', total, pages);
+
+    // Mettre à jour les en-têtes avec tri
+    const thead = document.querySelector('#connexions-table')?.closest('table')?.querySelector('thead tr');
+    if (thead) {
+      thead.innerHTML =
+        Sort.th('connexions', 'id', 'ID') +
+        Sort.th('connexions', 'utilisateur_id', 'Utilisateur') +
+        Sort.th('connexions', 'timestamp', 'Horodatage') +
+        Sort.th('connexions', 'pays', 'Pays') +
+        '<th>IP</th>' +
+        Sort.th('connexions', 'nb_echecs', 'Échecs') +
+        Sort.th('connexions', '_score', 'Score IA') +
+        Sort.th('connexions', 'succes', 'Résultat') +
+        '<th>Actions</th>';
+    }
+
+    if (!items.length) {
       tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-5"/><path d="M9 7V2"/><path d="M15 7V2"/><rect x="6" y="7" width="12" height="10" rx="2"/></svg><p>Aucune connexion trouvée</p></div></td></tr>`;
       return;
     }
 
-    tbody.innerHTML = data.map(c => `
+    tbody.innerHTML = items.map(c => `
       <tr>
         <td class="td-mono">${c.id}</td>
         <td class="td-primary">${getNomUtilisateur(c.utilisateur_id)}</td>
@@ -737,6 +939,16 @@ const Connexions = {
           </div>
         </td>
       </tr>`).join('');
+  },
+
+  exportCSVAll() {
+    const headers = ['ID','Utilisateur','Horodatage','Pays','IP','Échecs','Score IA','Résultat'];
+    const rows = DB.connexions.map(c => [
+      c.id, getNomUtilisateur(c.utilisateur_id), c.timestamp,
+      c.pays, c.ip, c.nb_echecs, ScoreEngine.getScore(c),
+      c.succes ? 'Succès' : 'Échec'
+    ]);
+    exportCSV(headers, rows, 'connexions.csv');
   },
 
   openCreate() {
@@ -815,6 +1027,20 @@ const Connexions = {
     const u     = DB.utilisateurs.find(u => u.id === c.utilisateur_id);
     const regles_declenchees = ScoreEngine.computeScore(c, u).regles_declenchees;
 
+    const contenu = lignesDetail([
+      ['ID Connexion',        c.id],
+      ['Utilisateur',         getNomUtilisateur(c.utilisateur_id)],
+      ['Horodatage',          formatDate(c.timestamp)],
+      ['Pays',                PAYS_NOMS[c.pays] || c.pays],
+      ['Adresse IP',          c.ip],
+      ['User Agent',          c.user_agent || '—'],
+      ['Tentatives échouées', c.nb_echecs],
+      ['Durée session',       c.duree_session + ' min'],
+      ['Résultat',            c.succes ? 'Succès' : 'Échec'],
+      ['Score IA',            score + '/100'],
+      ['Règles déclenchées',  regles_declenchees.join(', ') || 'Aucune']
+    ]);
+
     document.getElementById('modal-detail-title').textContent = `Connexion — ${id}`;
     document.getElementById('modal-detail-body').innerHTML = `
       <div style="display:flex;align-items:center;gap:16px;padding:16px;background:var(--bg-surface);border-radius:8px;margin-bottom:20px;border:1px solid var(--border-subtle)">
@@ -839,6 +1065,11 @@ const Connexions = {
           : '<span class="badge b-green">Aucune</span>'
         ]
       ])}
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <button class="btn btn-secondary btn-sm" onclick="Connexions.openEdit('${id}');closeModal('modal-detail')">Modifier</button>
+        <button class="btn btn-danger btn-sm" onclick="Connexions.delete('${id}');closeModal('modal-detail')">Supprimer</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportPDF('Connexion ${id}', document.getElementById('modal-detail-body').innerHTML)">Export PDF</button>
+      </div>
     `;
     openModal('modal-detail');
   }
@@ -860,12 +1091,30 @@ const Utilisateurs = {
     if (dept)   data = data.filter(u => u.departement === dept);
     if (statut) data = data.filter(u => u.statut === statut);
 
-    if (!data.length) {
+    data = Sort.apply('utilisateurs', data);
+
+    const thead = document.querySelector('#utilisateurs-table')?.closest('table')?.querySelector('thead tr');
+    if (thead) {
+      thead.innerHTML =
+        Sort.th('utilisateurs', 'id', 'ID') +
+        Sort.th('utilisateurs', 'nom', 'Nom') +
+        Sort.th('utilisateurs', 'email', 'Email') +
+        Sort.th('utilisateurs', 'departement', 'Département') +
+        Sort.th('utilisateurs', 'pays_habituel', 'Pays habituel') +
+        '<th>Plage horaire</th>' +
+        Sort.th('utilisateurs', 'statut', 'Statut') +
+        '<th>Actions</th>';
+    }
+
+    const { items, page, pages, total } = Pagination.paginate('utilisateurs', data);
+    Pagination.render('utilisateurs', total, pages);
+
+    if (!items.length) {
       tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><p>Aucun utilisateur trouvé</p></div></td></tr>`;
       return;
     }
 
-    tbody.innerHTML = data.map(u => `
+    tbody.innerHTML = items.map(u => `
       <tr>
         <td class="td-mono">${u.id}</td>
         <td class="td-primary">${u.nom}</td>
@@ -876,11 +1125,46 @@ const Utilisateurs = {
         <td>${statutBadge(u.statut)}</td>
         <td>
           <div style="display:flex;gap:4px">
+            ${boutonAction('Utilisateurs', 'openDetail', u.id)}
             ${boutonAction('Utilisateurs', 'openEdit', u.id)}
             ${boutonAction('Utilisateurs', 'delete', u.id)}
           </div>
         </td>
       </tr>`).join('');
+  },
+
+  exportCSVAll() {
+    const headers = ['ID','Nom','Email','Département','Pays habituel','Heure début','Heure fin','Statut'];
+    const rows = DB.utilisateurs.map(u => [u.id, u.nom, u.email, u.departement, u.pays_habituel, u.heure_habituelle_debut, u.heure_habituelle_fin, u.statut]);
+    exportCSV(headers, rows, 'utilisateurs.csv');
+  },
+
+  openDetail(id) {
+    const u = DB.utilisateurs.find(u => u.id === id);
+    if (!u) return;
+    const scores = DB.connexions.filter(c => c.utilisateur_id === id).map(c => ScoreEngine.getScore(c));
+    const scoreMax = scores.length ? Math.max(...scores) : 0;
+
+    document.getElementById('modal-detail-title').textContent = `Utilisateur — ${id}`;
+    document.getElementById('modal-detail-body').innerHTML = `
+      ${lignesDetail([
+        ['ID',              u.id],
+        ['Nom complet',     u.nom],
+        ['Email',           u.email],
+        ['Département',     `<span class="badge b-blue">${u.departement}</span>`],
+        ['Pays habituel',   paysBadge(u.pays_habituel)],
+        ['Plage horaire',   `${u.heure_habituelle_debut}h – ${u.heure_habituelle_fin}h`],
+        ['Statut',          statutBadge(u.statut)],
+        ['Score IA max',    scoreBadge(scoreMax)],
+        ['Connexions',      scores.length + ' enregistrées']
+      ])}
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <button class="btn btn-secondary btn-sm" onclick="Utilisateurs.openEdit('${id}');closeModal('modal-detail')">Modifier</button>
+        <button class="btn btn-danger btn-sm" onclick="Utilisateurs.delete('${id}');closeModal('modal-detail')">Supprimer</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportPDF('Utilisateur ${id}', document.getElementById('modal-detail-body').innerHTML)">Export PDF</button>
+      </div>
+    `;
+    openModal('modal-detail');
   },
 
   openCreate() {
@@ -962,14 +1246,32 @@ const Regles = {
     const tbody = document.getElementById('regles-table');
     if (!tbody) return;
 
-    if (!DB.regles.length) {
+    let data = DB.regles.slice();
+    data = Sort.apply('regles', data);
+
+    const thead = document.querySelector('#regles-table')?.closest('table')?.querySelector('thead tr');
+    if (thead) {
+      thead.innerHTML =
+        Sort.th('regles', 'id', 'ID') +
+        Sort.th('regles', 'nom', 'Nom') +
+        Sort.th('regles', 'type', 'Type') +
+        Sort.th('regles', 'poids', 'Poids') +
+        '<th>Description</th>' +
+        Sort.th('regles', 'active', 'Active') +
+        '<th>Actions</th>';
+    }
+
+    const { items, page, pages, total } = Pagination.paginate('regles', data);
+    Pagination.render('regles', total, pages);
+
+    if (!items.length) {
       tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><p>Aucune règle configurée</p></div></td></tr>`;
       return;
     }
 
     const typeColors = { horaire: 'b-blue', géolocalisation: 'b-orange', comportement: 'b-purple' };
 
-    tbody.innerHTML = DB.regles.map(r => `
+    tbody.innerHTML = items.map(r => `
       <tr>
         <td class="td-mono">${r.id}</td>
         <td class="td-primary">${r.nom}</td>
@@ -984,11 +1286,43 @@ const Regles = {
         <td>${r.active ? '<span class="badge b-green">Oui</span>' : '<span class="badge b-gray">Non</span>'}</td>
         <td>
           <div style="display:flex;gap:4px">
+            ${boutonAction('Regles', 'openDetail', r.id)}
             ${boutonAction('Regles', 'openEdit', r.id)}
             ${boutonAction('Regles', 'delete', r.id)}
           </div>
         </td>
       </tr>`).join('');
+  },
+
+  exportCSVAll() {
+    const headers = ['ID','Nom','Type','Poids','Description','Active'];
+    const rows = DB.regles.map(r => [r.id, r.nom, r.type, r.poids, r.description, r.active ? 'Oui' : 'Non']);
+    exportCSV(headers, rows, 'regles.csv');
+  },
+
+  openDetail(id) {
+    const r = DB.regles.find(r => r.id === id);
+    if (!r) return;
+    const declenchements = DB.anomalies.reduce((n, a) => n + (a.regles_declenchees.includes(id) ? 1 : 0), 0);
+
+    document.getElementById('modal-detail-title').textContent = `Règle — ${id}`;
+    document.getElementById('modal-detail-body').innerHTML = `
+      ${lignesDetail([
+        ['ID',              r.id],
+        ['Nom',             r.nom],
+        ['Type',            `<span class="badge b-blue">${r.type}</span>`],
+        ['Poids',           r.poids + '/100'],
+        ['Description',     r.description || '—'],
+        ['Active',          r.active ? '<span class="badge b-green">Oui</span>' : '<span class="badge b-gray">Non</span>'],
+        ['Déclenchements',  declenchements + ' anomalies détectées']
+      ])}
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <button class="btn btn-secondary btn-sm" onclick="Regles.openEdit('${id}');closeModal('modal-detail')">Modifier</button>
+        <button class="btn btn-danger btn-sm" onclick="Regles.delete('${id}');closeModal('modal-detail')">Supprimer</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportPDF('Règle ${id}', document.getElementById('modal-detail-body').innerHTML)">Export PDF</button>
+      </div>
+    `;
+    openModal('modal-detail');
   },
 
   openCreate() {
@@ -1068,18 +1402,37 @@ const Anomalies = {
     else if (filterScore === 'high')   data = data.filter(a => a.score >= 50 && a.score < 80);
     else if (filterScore === 'medium') data = data.filter(a => a.score >= 20 && a.score < 50);
 
-    data.sort((a, b) => {
-      if (a.statut === 'ouverte' && b.statut !== 'ouverte') return -1;
-      if (b.statut === 'ouverte' && a.statut !== 'ouverte') return 1;
-      return b.score - a.score;
-    });
+    data = Sort.apply('anomalies', data);
+    if (!Sort.state.anomalies) {
+      data.sort((a, b) => {
+        if (a.statut === 'ouverte' && b.statut !== 'ouverte') return -1;
+        if (b.statut === 'ouverte' && a.statut !== 'ouverte') return 1;
+        return b.score - a.score;
+      });
+    }
 
-    if (!data.length) {
+    const thead = document.querySelector('#anomalies-table')?.closest('table')?.querySelector('thead tr');
+    if (thead) {
+      thead.innerHTML =
+        Sort.th('anomalies', 'id', 'ID') +
+        Sort.th('anomalies', 'utilisateur_id', 'Utilisateur') +
+        Sort.th('anomalies', 'score', 'Score IA') +
+        '<th>Règles</th>' +
+        Sort.th('anomalies', 'statut', 'Statut') +
+        Sort.th('anomalies', 'analyste_id', 'Analyste') +
+        Sort.th('anomalies', 'date_detection', 'Détecté') +
+        '<th>Actions</th>';
+    }
+
+    const { items, page, pages, total } = Pagination.paginate('anomalies', data);
+    Pagination.render('anomalies', total, pages);
+
+    if (!items.length) {
       tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><p>Aucune anomalie trouvée</p></div></td></tr>`;
       return;
     }
 
-    tbody.innerHTML = data.map(a => {
+    tbody.innerHTML = items.map(a => {
       const reglesLabels = a.regles_declenchees.map(rid =>
         `<span class="badge b-orange" style="margin:1px;font-size:10px">${rid}</span>`
       ).join('');
@@ -1102,6 +1455,16 @@ const Anomalies = {
           </td>
         </tr>`;
     }).join('');
+  },
+
+  exportCSVAll() {
+    const headers = ['ID','Utilisateur','Score','Statut','Analyste','Règles','Détecté le','Commentaire'];
+    const rows = DB.anomalies.map(a => [
+      a.id, getNomUtilisateur(a.utilisateur_id), a.score, a.statut,
+      getNomAnalyste(a.analyste_id), a.regles_declenchees.join('|'),
+      a.date_detection, a.commentaire
+    ]);
+    exportCSV(headers, rows, 'anomalies.csv');
   },
 
   openCreate() {
@@ -1188,6 +1551,11 @@ const Anomalies = {
         }).join('') || '<span class="badge b-green">Aucune</span>'],
         ['Commentaire',         a.commentaire ? `<em style="color:var(--text-secondary);font-size:12px">${a.commentaire}</em>` : '<span style="color:var(--text-muted)">—</span>']
       ])}
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <button class="btn btn-secondary btn-sm" onclick="Anomalies.openEdit('${id}');closeModal('modal-detail')">Modifier</button>
+        <button class="btn btn-danger btn-sm" onclick="Anomalies.delete('${id}');closeModal('modal-detail')">Supprimer</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportPDF('Anomalie ${id}', document.getElementById('modal-detail-body').innerHTML)">Export PDF</button>
+      </div>
     `;
     openModal('modal-detail');
   }
@@ -1198,14 +1566,33 @@ const Analystes = {
     const tbody = document.getElementById('analystes-table');
     if (!tbody) return;
 
-    if (!DB.analystes.length) {
+    let data = DB.analystes.slice();
+    data = Sort.apply('analystes', data);
+
+    const thead = document.querySelector('#analystes-table')?.closest('table')?.querySelector('thead tr');
+    if (thead) {
+      thead.innerHTML =
+        Sort.th('analystes', 'id', 'ID') +
+        Sort.th('analystes', 'nom', 'Nom') +
+        Sort.th('analystes', 'email', 'Email') +
+        Sort.th('analystes', 'niveau', 'Niveau') +
+        Sort.th('analystes', 'specialite', 'Spécialité') +
+        Sort.th('analystes', 'anomalies_traitees', 'Anomalies traitées') +
+        Sort.th('analystes', 'actif', 'Actif') +
+        '<th>Actions</th>';
+    }
+
+    const { items, page, pages, total } = Pagination.paginate('analystes', data);
+    Pagination.render('analystes', total, pages);
+
+    if (!items.length) {
       tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><p>Aucun analyste enregistré</p></div></td></tr>`;
       return;
     }
 
     const niveauMap = { junior: 'b-blue', confirmé: 'b-orange', senior: 'b-purple' };
 
-    tbody.innerHTML = DB.analystes.map(a => `
+    tbody.innerHTML = items.map(a => `
       <tr>
         <td class="td-mono">${a.id}</td>
         <td class="td-primary">${a.nom}</td>
@@ -1221,11 +1608,44 @@ const Analystes = {
         <td>${a.actif ? '<span class="badge b-green">Actif</span>' : '<span class="badge b-gray">Inactif</span>'}</td>
         <td>
           <div style="display:flex;gap:4px">
+            ${boutonAction('Analystes', 'openDetail', a.id)}
             ${boutonAction('Analystes', 'openEdit', a.id)}
             ${boutonAction('Analystes', 'delete', a.id)}
           </div>
         </td>
       </tr>`).join('');
+  },
+
+  exportCSVAll() {
+    const headers = ['ID','Nom','Email','Niveau','Spécialité','Anomalies traitées','Actif'];
+    const rows = DB.analystes.map(a => [a.id, a.nom, a.email, a.niveau, a.specialite, a.anomalies_traitees, a.actif ? 'Oui' : 'Non']);
+    exportCSV(headers, rows, 'analystes.csv');
+  },
+
+  openDetail(id) {
+    const a = DB.analystes.find(a => a.id === id);
+    if (!a) return;
+    const anomaliesAct = DB.anomalies.filter(an => an.analyste_id === id).length;
+
+    document.getElementById('modal-detail-title').textContent = `Analyste — ${id}`;
+    document.getElementById('modal-detail-body').innerHTML = `
+      ${lignesDetail([
+        ['ID',                a.id],
+        ['Nom complet',       a.nom],
+        ['Email',             a.email],
+        ['Niveau',            `<span class="badge ${a.niveau === 'senior' ? 'b-purple' : a.niveau === 'confirmé' ? 'b-orange' : 'b-blue'}">${a.niveau}</span>`],
+        ['Spécialité',        a.specialite || '—'],
+        ['Anomalies traitées',a.anomalies_traitees],
+        ['Anomalies actives', anomaliesAct + ' en cours'],
+        ['Statut',            a.actif ? '<span class="badge b-green">Actif</span>' : '<span class="badge b-gray">Inactif</span>']
+      ])}
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <button class="btn btn-secondary btn-sm" onclick="Analystes.openEdit('${id}');closeModal('modal-detail')">Modifier</button>
+        <button class="btn btn-danger btn-sm" onclick="Analystes.delete('${id}');closeModal('modal-detail')">Supprimer</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportPDF('Analyste ${id}', document.getElementById('modal-detail-body').innerHTML)">Export PDF</button>
+      </div>
+    `;
+    openModal('modal-detail');
   },
 
   openCreate() {

@@ -66,3 +66,73 @@ td[style*="max-width"] { white-space: normal; min-width: 180px; }
 }
 
 .readonly :is(#page-connexions,#page-utilisateurs,#page-regles,#page-anomalies,#page-analystes) tr>:last-child:not([colspan]){display:none}
+
+/* ── Pagination ──────────────────────────────────────────────────────── */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pag-info {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono, monospace);
+}
+.pag-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pag-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  border-radius: 5px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.pag-btn:hover:not([disabled]) {
+  background: var(--blue-600, #1d4ed8);
+  color: #fff;
+  border-color: transparent;
+}
+.pag-btn[disabled] { opacity: 0.35; cursor: not-allowed; }
+.pag-page {
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 48px;
+  text-align: center;
+  font-family: var(--font-mono, monospace);
+}
+.pag-select {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* ── Tri par colonnes ────────────────────────────────────────────────── */
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+th.sortable:hover { color: var(--teal, #00bfb3); }
+.sort-icon { font-size: 10px; opacity: 0.5; margin-left: 3px; }
+.sort-icon.asc, .sort-icon.desc { opacity: 1; color: var(--teal, #00bfb3); }
+
+/* ── RTL corrections pagination ─────────────────────────────────────── */
+[dir=rtl] .pag-controls { flex-direction: row-reverse; }
