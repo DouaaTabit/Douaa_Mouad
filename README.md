@@ -13,9 +13,9 @@ Un mot de passe volé permet de se connecter comme un utilisateur normal. CyberD
 
 ## Aperçu
 
-![Page de connexion](captures/connexion.png)
+![Page de connexion](projet/captures/connexion.png)
 
-![Tableau de bord](captures/tableau-de-bord.png)
+![Tableau de bord](projet/captures/tableau-de-bord.png)
 
 ---
 
